@@ -96,25 +96,47 @@ let products = [
 
 let lanProjects = [
   {
-    id: "efl-4",
-    imageFolder: "efl-4",
-    name: "Escape From Lan 4",
-    requiredRole: "Escape From Lan 4",
+    id: "efl-5",
+    imageFolder: "EFL5",
+    name: "EFL5",
+    requiredRole: "EFL5",
     phase: "Bestellphase",
-    schedule: "LAN: Herbst 2026 · Bestellschluss folgt",
-    description: "Exklusiver Event-Merch für Teilnehmer mit Discord-Rolle.",
+    schedule: "LAN: 2027 · Sammelbestellung offen",
+    description: "Merch-Projekt für EFL5.",
     offeredProductIds: ["tshirt", "zipper", "hoodie", "tasse"],
     productOverrides: {}
   },
   {
-    id: "streamerlan-2027",
-    imageFolder: "streamerlan-2027",
-    name: "Streamerlan2027",
-    requiredRole: "Streamerlan2027",
+    id: "efl-4",
+    imageFolder: "efl-4",
+    name: "EFL4",
+    requiredRole: "EFL4",
     phase: "Bestellphase",
-    schedule: "LAN: 2027 · Sammelbestellung offen",
-    description: "Event-Merch zur Streamerlan 2027.",
-    offeredProductIds: ["tshirt", "tasse"],
+    schedule: "LAN: Herbst 2026 · Bestellschluss folgt",
+    description: "Merch-Projekt für EFL4.",
+    offeredProductIds: ["tshirt", "zipper", "hoodie", "tasse"],
+    productOverrides: {}
+  },
+  {
+    id: "efl-3",
+    imageFolder: "EFL3",
+    name: "EFL3",
+    requiredRole: "EFL3",
+    phase: "Abgeschlossen",
+    schedule: "LAN: Archiv / Rückblick",
+    description: "Merch-Projekt für EFL3.",
+    offeredProductIds: ["tshirt", "zipper", "hoodie", "tasse"],
+    productOverrides: {}
+  },
+  {
+    id: "sl-2",
+    imageFolder: "SL2",
+    name: "SL2",
+    requiredRole: "SL2",
+    phase: "Bestellphase",
+    schedule: "Streamer LAN 2027 · Sammelbestellung offen",
+    description: "Merch-Projekt für SL2 (Streamer LAN 2027).",
+    offeredProductIds: ["tshirt", "zipper", "hoodie", "tasse"],
     productOverrides: {}
   }
 ];
@@ -127,6 +149,9 @@ let selectedSize = "L";
 let cart = [];
 let newProjCheckedIds = null;
 let activeAdminSubtab = "projects";
+
+// Speichert pro Ordner/Projekt die aus Google Drive geladene Dateiliste: [{ name, url }]
+const driveFolderFilesCache = {};
 
 const userPillBtn = document.getElementById("user-pill-btn");
 const userDropdownEl = document.getElementById("user-dropdown");
@@ -179,7 +204,7 @@ async function persistProjectsToCloud() {
 }
 
 async function persistBackprintToCloud(backprintName) {
-  const targetProjectId = (currentProject && currentProject.id) || (lanProjects[0] && lanProjects[0].id) || "efl-4";
+  const targetProjectId = (currentProject && currentProject.id) || (lanProjects[0] && lanProjects[0].id) || "efl-5";
   await callWorkerApi("/api/backprint", "POST", {
     projectId: targetProjectId,
     backprintName
@@ -223,7 +248,7 @@ function hasProjectAccess(project) {
   return Array.isArray(currentUser.roles) && currentUser.roles.includes(project.requiredRole);
 }
 
-const PRODUCT_IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
+const PRODUCT_IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif"];
 
 function getProjectProductFolder(project) {
   if (!project) return "./produkte/allgemein";
@@ -231,8 +256,53 @@ function getProjectProductFolder(project) {
   return `./produkte/${folderName}`;
 }
 
+function getFolderCacheKey(project) {
+  if (!project) return "default";
+  return `${project.imageFolder || ""}::${project.name || ""}::${project.id || ""}`;
+}
+
+async function loadDriveFilesForProject(project) {
+  if (!project || !authToken) return [];
+  const key = getFolderCacheKey(project);
+  if (Array.isArray(driveFolderFilesCache[key])) {
+    return driveFolderFilesCache[key];
+  }
+
+  const params = new URLSearchParams({
+    projectId: project.id || "",
+    folder: project.imageFolder || project.name || "",
+    name: project.name || ""
+  });
+  const data = await callWorkerApi(`/api/project-files?${params.toString()}`, "GET");
+  const files = data && Array.isArray(data.files) ? data.files : [];
+  driveFolderFilesCache[key] = files;
+
+  if (currentProject && currentProject.id === project.id) {
+    renderProducts();
+  }
+  if (isAdminUser() && activeAdminSubtab === "products" && adminSelectedProjectId === project.id) {
+    renderAdminProductsEditor();
+  }
+  return files;
+}
+
+function resolveDriveFileUrl(project, selectedDriveFile) {
+  if (!selectedDriveFile) return "";
+  if (/^https?:\/\//i.test(selectedDriveFile)) {
+    return selectedDriveFile;
+  }
+  const key = getFolderCacheKey(project);
+  const files = driveFolderFilesCache[key] || [];
+  const match = files.find((f) => f.name === selectedDriveFile || f.id === selectedDriveFile);
+  return match ? match.url : "";
+}
+
 function getProductImageCandidates(project, product) {
   const candidates = [];
+  if (product && product.driveImage) {
+    const driveUrl = resolveDriveFileUrl(project, product.driveImage);
+    if (driveUrl) candidates.push(driveUrl);
+  }
   if (product && product.image) {
     candidates.push(product.image);
   }
@@ -274,9 +344,11 @@ function handleProductThumbError(imgEl) {
 function getProjectProduct(project, baseProduct) {
   const override = (project && project.productOverrides && project.productOverrides[baseProduct.id]) || {};
   const resolvedImage = override.image !== undefined ? override.image : baseProduct.image;
+  const resolvedDriveImage = override.driveImage !== undefined ? override.driveImage : (baseProduct.driveImage || "");
   return {
     ...baseProduct,
     image: resolvedImage,
+    driveImage: resolvedDriveImage,
     price: override.price !== undefined ? Number(override.price) : baseProduct.price,
     short: override.short !== undefined ? override.short : baseProduct.short,
     details: override.details !== undefined ? override.details : baseProduct.details,
@@ -542,6 +614,7 @@ function openProjectShop(projectId) {
   renderProducts();
   renderDefaultPanel();
   switchTab("shop");
+  loadDriveFilesForProject(proj);
 }
 
 function showLoginError(msg) {
@@ -611,6 +684,7 @@ function applyAuthenticatedUser(payload, bearerToken = "") {
 
   syncUserUI();
   renderAdminArea();
+  loadArchiveFromDrive();
 
   const backdrop = document.getElementById("cp-login-backdrop");
   const progressBox = document.getElementById("cp-auth-progress");
@@ -862,7 +936,7 @@ function renderProducts() {
   gridEl.innerHTML = offered.map((p) => {
     const candidates = getProductImageCandidates(currentProject, p);
     const firstSrc = candidates[0] || "";
-    const hintPath = `${getProjectProductFolder(currentProject)}/${(p.baseFileId || p.id.replace(/-\d{4}$/, ""))}.png`;
+    const hintPath = `${getProjectProductFolder(currentProject)}/${(p.baseFileId || p.id.replace(/-\d{4}$/, ""))}.jpg`;
     return `
       <button type="button" class="product-card ${activeProduct && activeProduct.id === p.id ? "selected" : ""}"
               onmouseenter="previewProduct('${escapeJsAttr(p.id)}')"
@@ -1112,7 +1186,7 @@ async function submitCartOrder() {
 
   const groupedByProject = new Map();
   for (const item of cart) {
-    const key = item.projectId || "efl-4";
+    const key = item.projectId || "efl-5";
     if (!groupedByProject.has(key)) {
       groupedByProject.set(key, {
         projectId: key,
@@ -1216,7 +1290,8 @@ function createCustomCatalogProduct({ name, shortText, detailsText, materialText
       veredelung: "LAN-Branding + Nickname"
     },
     sizes: hasSizes ? ["S", "M", "L", "XL", "XXL"] : [],
-    image: ""
+    image: "",
+    driveImage: ""
   });
 
   return newId;
@@ -1312,7 +1387,7 @@ function renderAdminArea() {
         <div class="admin-project-top">
           <div>
             <strong>${escapeHtml(proj.name)}</strong><br />
-            <small style="color: var(--muted);">Rolle: ${escapeHtml(proj.requiredRole)} · ${proj.offeredProductIds.length} Produkte aktiv</small>
+            <small style="color: var(--muted);">Rolle: ${escapeHtml(proj.requiredRole)} · Drive-Ordner: ${escapeHtml(proj.imageFolder || proj.name)} · ${proj.offeredProductIds.length} Produkte aktiv</small>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-mini" onclick="openProjectInAdminProducts('${escapeJsAttr(proj.id)}')">
@@ -1343,6 +1418,8 @@ function renderAdminArea() {
 
 function selectAdminProject(projectId) {
   adminSelectedProjectId = projectId;
+  const proj = lanProjects.find((p) => p.id === projectId);
+  if (proj) loadDriveFilesForProject(proj);
   renderAdminProductsEditor();
 }
 
@@ -1368,6 +1445,8 @@ function deleteProject(projectId) {
 
 function openProjectInAdminProducts(projectId) {
   adminSelectedProjectId = projectId;
+  const proj = lanProjects.find((p) => p.id === projectId);
+  if (proj) loadDriveFilesForProject(proj);
   switchAdminSubtab("products");
   renderAdminArea();
 }
@@ -1385,12 +1464,33 @@ function updateProjectPhase(projectId, newPhase) {
   persistProjectsToCloud();
 }
 
+function updateAdminDrivePreview(productId) {
+  const selectEl = document.getElementById(`ov-drive-${productId}`);
+  const previewBox = document.getElementById(`ov-drive-preview-${productId}`);
+  if (!selectEl || !previewBox) return;
+
+  const chosenOpt = selectEl.options[selectEl.selectedIndex];
+  const previewUrl = chosenOpt ? chosenOpt.dataset.preview : "";
+
+  if (previewUrl) {
+    previewBox.innerHTML = `<img src="${escapeAttr(previewUrl)}" alt="Vorschau" onerror="this.parentElement.innerHTML='<span>Keine Vorschau</span>';" />`;
+  } else {
+    previewBox.innerHTML = `<span>Keine Vorschau</span>`;
+  }
+}
+
 function renderAdminProductsEditor() {
   const editorEl = document.getElementById("admin-products-editor");
   const proj = lanProjects.find((p) => p.id === adminSelectedProjectId);
   if (!proj) {
     editorEl.innerHTML = `<p style="color: var(--muted);">Kein Projekt ausgewählt.</p>`;
     return;
+  }
+
+  const folderKey = getFolderCacheKey(proj);
+  const driveFiles = driveFolderFilesCache[folderKey] || [];
+  if (!Array.isArray(driveFolderFilesCache[folderKey]) && authToken) {
+    loadDriveFilesForProject(proj);
   }
 
   editorEl.innerHTML = `
@@ -1407,13 +1507,16 @@ function renderAdminProductsEditor() {
       <span class="phase-tag">Phase: ${escapeHtml(proj.phase)}</span>
     </div>
     <p class="admin-sub">
-      Produktbilder für dieses Projekt liegen im Ordner <code>${escapeHtml(getProjectProductFolder(proj))}/</code> (z. B. <code>tshirt.png</code>, <code>hoodie.png</code>, <code>zipper.png</code>, <code>tasse.png</code>).
+      Google-Drive-Ordner: <strong>Shop/${escapeHtml(proj.imageFolder || proj.name)}</strong> · Wähle für jedes Produkt einfach die gewünschte Datei aus dem Dropdown und prüfe links die Vorschau.
     </p>
 
     <div style="margin-bottom: 18px;">
       ${products.map((baseP) => {
         const checked = proj.offeredProductIds.includes(baseP.id);
         const eff = getProjectProduct(proj, baseP);
+        const currentDriveVal = eff.driveImage || "";
+        const initialFileObj = driveFiles.find((f) => f.name === currentDriveVal || f.url === currentDriveVal);
+
         return `
           <div class="admin-prod-row">
             <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
@@ -1426,17 +1529,35 @@ function renderAdminProductsEditor() {
             </span>
           </div>
 
-          <details class="admin-prod-edit-card">
-            <summary style="cursor:pointer; font-size:0.86rem; font-weight:600; color:var(--text);">
-              Texte &amp; Druckerei-Angaben für ${escapeHtml(baseP.name)} bearbeiten
+          <details class="admin-prod-edit-card" open>
+            <summary style="cursor:pointer; font-size:0.86rem; font-weight:700; color:var(--text);">
+              Bild-Auswahl &amp; Druckerei-Texte für ${escapeHtml(baseP.name)}
             </summary>
 
             <div class="field" style="margin-top: 10px;">
-              <label>Bildpfad (optional, Standard: ${escapeHtml(getProjectProductFolder(proj))}/${escapeHtml(baseP.baseFileId || baseP.id)}.png)</label>
-              <input type="text" id="ov-image-${escapeAttr(baseP.id)}" value="${escapeAttr(eff.image || "")}" placeholder="${escapeAttr(getProjectProductFolder(proj))}/${escapeAttr(baseP.baseFileId || baseP.id)}.png" />
+              <label>Produktbild aus Google Drive wählen</label>
+              <div class="admin-drive-picker">
+                <div class="admin-drive-preview-box" id="ov-drive-preview-${escapeAttr(baseP.id)}">
+                  ${initialFileObj && initialFileObj.url
+                    ? `<img src="${escapeAttr(initialFileObj.url)}" alt="Vorschau ${escapeAttr(baseP.name)}" />`
+                    : `<span>Keine Vorschau</span>`}
+                </div>
+                <div class="admin-drive-select-col">
+                  <select id="ov-drive-${escapeAttr(baseP.id)}" onchange="updateAdminDrivePreview('${escapeJsAttr(baseP.id)}')">
+                    <option value="">-- Kein Drive-Bild gewählt --</option>
+                    ${driveFiles.map((file) => {
+                      const isSel = currentDriveVal && (currentDriveVal === file.name || currentDriveVal === file.url);
+                      return `<option value="${escapeAttr(file.name)}" data-preview="${escapeAttr(file.url)}" ${isSel ? "selected" : ""}>${escapeHtml(file.name)}</option>`;
+                    }).join("")}
+                  </select>
+                  <small style="display:block; margin-top:6px; color:var(--muted); font-size:0.75rem;">
+                    ${driveFiles.length ? `${driveFiles.length} Bild(er) im Drive-Ordner gefunden.` : "Noch keine Bilder aus dem Drive-Ordner geladen oder Ordner leer."}
+                  </small>
+                </div>
+              </div>
             </div>
 
-            <div class="field" style="margin-top: 8px;">
+            <div class="field" style="margin-top: 10px;">
               <label>Karten-Kurztext</label>
               <input type="text" id="ov-short-${escapeAttr(baseP.id)}" value="${escapeAttr(eff.short)}" />
             </div>
@@ -1472,7 +1593,7 @@ function renderAdminProductsEditor() {
             </div>
 
             <button type="button" class="btn-mini" style="margin-top: 10px;" onclick="saveProjectProductText('${escapeJsAttr(proj.id)}', '${escapeJsAttr(baseP.id)}')">
-              Texte &amp; Druckerei speichern
+              Bild &amp; Texte speichern
             </button>
           </details>
         `;
@@ -1538,7 +1659,8 @@ function saveProjectProductText(projectId, productId) {
   const proj = lanProjects.find((p) => p.id === projectId);
   if (!proj) return;
 
-  const imageVal = document.getElementById(`ov-image-${productId}`).value.trim();
+  const driveSelectEl = document.getElementById(`ov-drive-${productId}`);
+  const driveVal = driveSelectEl ? driveSelectEl.value : "";
   const shortVal = document.getElementById(`ov-short-${productId}`).value.trim();
   const detailsVal = document.getElementById(`ov-details-${productId}`).value.trim();
   const modellVal = document.getElementById(`ov-modell-${productId}`).value.trim();
@@ -1549,7 +1671,7 @@ function saveProjectProductText(projectId, productId) {
 
   proj.productOverrides[productId] = {
     ...(proj.productOverrides[productId] || {}),
-    image: imageVal || undefined,
+    driveImage: driveVal,
     short: shortVal,
     details: detailsVal,
     modell: modellVal,
@@ -1567,11 +1689,12 @@ function saveProjectProductText(projectId, productId) {
     }
   }
   persistProjectsToCloud();
-  alert("Produkttexte und Druckerei-Angaben für das Projekt gespeichert.");
+  alert("Produktbild und Texte für das Projekt gespeichert.");
 }
 
 document.getElementById("create-project-btn").addEventListener("click", () => {
   const name = document.getElementById("new-proj-name").value.trim();
+  const folderInput = document.getElementById("new-proj-folder").value.trim();
   const role = document.getElementById("new-proj-role").value.trim() || name;
   const phase = document.getElementById("new-proj-phase").value;
   const schedule = document.getElementById("new-proj-schedule").value.trim() || "Termin folgt";
@@ -1585,10 +1708,11 @@ document.getElementById("create-project-btn").addEventListener("click", () => {
   const selectedIds = Array.from(document.querySelectorAll(".new-proj-prod-cb:checked")).map((cb) => cb.value);
   const folderSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "projekt";
   const id = folderSlug + "-" + Date.now().toString().slice(-4);
+  const imageFolder = folderInput || name;
 
   lanProjects.push({
     id,
-    imageFolder: folderSlug,
+    imageFolder,
     name,
     requiredRole: role,
     phase,
@@ -1600,6 +1724,7 @@ document.getElementById("create-project-btn").addEventListener("click", () => {
 
   adminSelectedProjectId = id;
   document.getElementById("new-proj-name").value = "";
+  document.getElementById("new-proj-folder").value = "";
   document.getElementById("new-proj-role").value = "";
   document.getElementById("new-proj-schedule").value = "";
   document.getElementById("new-proj-desc").value = "";
@@ -1658,91 +1783,32 @@ document.querySelectorAll("[data-tab]").forEach((btn) => {
 });
 
 // =========================================================
-// BILDER-DURCHLAUF + ZOOM-FENSTER
+// RONDELL (HOCHKANT 3:4) + ZOOM-FENSTER
 // =========================================================
-const ARCHIVE_FOLDER_PATH = "./bilder/";
-const ARCHIVE_MEDIA_EXT_RE = /\.(jpe?g|png|gif|webp|avif)$/i;
-
-const fallbackArchiveSlides = [
-  { src: "./bilder/bild-1.jpg", alt: "LAN Rückblick 1" },
-  { src: "./bilder/bild-2.gif", alt: "LAN Rückblick 2" },
-  { src: "./bilder/bild-3.jpg", alt: "LAN Rückblick 3" },
-  { src: "./bilder/bild-4.gif", alt: "LAN Rückblick 4" },
-  { src: "./bilder/bild-5.jpg", alt: "LAN Rückblick 5" },
-  { src: "./bilder/bild-6.jpg", alt: "LAN Rückblick 6" }
+const placeholderArchiveSlides = [
+  { src: "", alt: "Rondell 1 (600×800)" },
+  { src: "", alt: "Rondell 2 (600×800)" },
+  { src: "", alt: "Rondell 3 (600×800)" },
+  { src: "", alt: "Rondell 4 (600×800)" }
 ];
 
-let lanArchiveSlides = [...fallbackArchiveSlides];
+let lanArchiveSlides = [...placeholderArchiveSlides];
 let archiveCenterIdx = 0;
 let archiveTimer = null;
 
-function formatArchiveAltFromUrl(urlStr, fallbackIdx) {
-  try {
-    const cleanPath = decodeURIComponent(String(urlStr || "").split("?")[0].split("#")[0]);
-    const rawName = cleanPath.split("/").pop() || `Rückblick ${fallbackIdx + 1}`;
-    const baseName = rawName.replace(ARCHIVE_MEDIA_EXT_RE, "").replace(/[-_]+/g, " ").trim();
-    return baseName || `LAN Rückblick ${fallbackIdx + 1}`;
-  } catch (_) {
-    return `LAN Rückblick ${fallbackIdx + 1}`;
+async function loadArchiveFromDrive() {
+  if (!authToken) {
+    renderArchiveSlide();
+    return;
   }
-}
-
-function extractMediaUrlsFromHtmlListing(htmlText, baseFolder) {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(htmlText, "text/html");
-  const anchors = Array.from(doc.querySelectorAll("a[href]"));
-  const found = [];
-  const seen = new Set();
-
-  for (const a of anchors) {
-    const href = (a.getAttribute("href") || "").trim();
-    if (!href || href.startsWith("?") || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("javascript:")) {
-      continue;
-    }
-    const cleanHref = href.split("?")[0].split("#")[0];
-    if (cleanHref.endsWith("/")) continue;
-    if (!ARCHIVE_MEDIA_EXT_RE.test(cleanHref)) continue;
-
-    let resolvedSrc = cleanHref;
-    if (!/^https?:\/\//i.test(cleanHref) && !cleanHref.startsWith("/")) {
-      const decodedFile = decodeURIComponent(cleanHref.split("/").pop() || cleanHref);
-      resolvedSrc = baseFolder.replace(/\/+$/, "") + "/" + decodedFile;
-    }
-
-    if (!seen.has(resolvedSrc)) {
-      seen.add(resolvedSrc);
-      found.push({
-        src: resolvedSrc,
-        alt: formatArchiveAltFromUrl(resolvedSrc, found.length)
-      });
-    }
+  const data = await callWorkerApi("/api/archive-files", "GET");
+  if (data && Array.isArray(data.files) && data.files.length > 0) {
+    lanArchiveSlides = data.files.map((f, idx) => ({
+      src: f.url,
+      alt: f.name || `LAN Rückblick ${idx + 1}`
+    }));
+    archiveCenterIdx = 0;
   }
-
-  found.sort((a, b) => a.src.localeCompare(b.src, "de", { numeric: true, sensitivity: "base" }));
-  return found;
-}
-
-async function loadArchiveSlidesAutomatically() {
-  try {
-    if (window.location.protocol === "file:") {
-      renderArchiveSlide();
-      return;
-    }
-    const response = await fetch(ARCHIVE_FOLDER_PATH, { cache: "no-store" });
-    if (!response.ok) {
-      renderArchiveSlide();
-      return;
-    }
-    const contentType = (response.headers.get("content-type") || "").toLowerCase();
-    const bodyText = await response.text();
-    if (contentType.includes("text/html") || bodyText.includes("<a ") || bodyText.includes("<A ")) {
-      const discovered = extractMediaUrlsFromHtmlListing(bodyText, ARCHIVE_FOLDER_PATH);
-      if (discovered.length > 0) {
-        lanArchiveSlides = discovered;
-        archiveCenterIdx = 0;
-      }
-    }
-  } catch (_) {}
   renderArchiveSlide();
 }
 
@@ -1752,29 +1818,40 @@ function getWrappedArchiveItem(offset) {
   return lanArchiveSlides[idx];
 }
 
+function renderArchiveTileInner(item) {
+  if (!item || !item.src) {
+    return `<div class="archive-tile-placeholder"><div>${escapeHtml((item && item.alt) || "Rondell-Platzhalter")}</div></div>`;
+  }
+  return `
+    <img src="${escapeAttr(item.src)}"
+         alt="${escapeAttr(item.alt)}"
+         draggable="false"
+         onerror="this.parentElement.innerHTML='<div class=\\'archive-tile-placeholder\\'><div>${escapeJsAttr(item.alt)}</div></div>';"
+         oncontextmenu="return false;" />
+    <div class="archive-img-shield" oncontextmenu="return false;"></div>
+  `;
+}
+
 function renderArchiveSlide() {
   const trackEl = document.getElementById("archive-strip-track");
   if (!trackEl || !lanArchiveSlides.length) return;
 
-  const slots = [-2, -1, 0, 1, 2];
-
-  trackEl.innerHTML = slots.map((offset) => {
-    const item = getWrappedArchiveItem(offset);
-    return `
+  const visibleCount = Math.min(4, lanArchiveSlides.length);
+  const tiles = [];
+  for (let i = 0; i < visibleCount; i++) {
+    const item = getWrappedArchiveItem(i);
+    tiles.push(`
       <div class="archive-tile"
-           onclick="openArchiveLightbox('${escapeJsAttr(item.src)}', '${escapeJsAttr(item.alt)}')">
-        <img src="${escapeAttr(item.src)}"
-             alt="${escapeAttr(item.alt)}"
-             draggable="false"
-             onerror="this.closest('.archive-tile')?.classList.add('hide');"
-             oncontextmenu="return false;" />
-        <div class="archive-img-shield" oncontextmenu="return false;"></div>
+           ${item.src ? `onclick="openArchiveLightbox('${escapeJsAttr(item.src)}', '${escapeJsAttr(item.alt)}')"` : ""}>
+        ${renderArchiveTileInner(item)}
       </div>
-    `;
-  }).join("");
+    `);
+  }
+  trackEl.innerHTML = tiles.join("");
 }
 
 function stepArchiveLeft() {
+  if (lanArchiveSlides.length <= 1) return;
   archiveCenterIdx = (archiveCenterIdx + 1) % lanArchiveSlides.length;
   renderArchiveSlide();
 }
@@ -1785,10 +1862,10 @@ function startArchiveAutoplay() {
     const archiveWin = document.getElementById("archive-glass-window");
     const backdrop = document.getElementById("archive-lightbox-backdrop");
     const isZoomOpen = backdrop && !backdrop.classList.contains("hide");
-    if (archiveWin && !archiveWin.classList.contains("hide") && !isZoomOpen) {
+    if (!document.hidden && archiveWin && !archiveWin.classList.contains("hide") && !isZoomOpen) {
       stepArchiveLeft();
     }
-  }, 2800);
+  }, 3000);
 }
 
 function stopArchiveAutoplay() {
@@ -1799,6 +1876,7 @@ function stopArchiveAutoplay() {
 }
 
 function openArchiveLightbox(imgSrc, imgAlt) {
+  if (!imgSrc) return;
   const backdrop = document.getElementById("archive-lightbox-backdrop");
   const lbImg = document.getElementById("archive-lightbox-img");
   if (!backdrop || !lbImg) return;
@@ -1838,6 +1916,5 @@ syncUserUI();
 updateCart();
 renderHistory();
 renderArchiveSlide();
-loadArchiveSlidesAutomatically();
 startArchiveAutoplay();
 restoreDiscordSessionIfPresent();
