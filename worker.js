@@ -1,8 +1,16 @@
-// Erwartete Secrets in Cloudflare Worker:
-// - GOOGLE_DRIVE_SHOP_FOLDER_ID (ID des Hauptordners "Shop")
-// - GOOGLE_DRIVE_RONDELL_FOLDER_ID (ID des Unterordners "Rondell" – optional, wird sonst automatisch unter "Shop" gesucht)
+// Benötigte Secrets / Variablen im Cloudflare Worker:
+// - GOOGLE_DRIVE_SHOP_FOLDER_ID   (ID des Hauptordners "Shop")
 // - GOOGLE_SERVICE_ACCOUNT_EMAIL
 // - GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY
+// Optional für automatisches Anlegen der Rolle auf dem Discord-Server:
+// - DISCORD_GUILD_ID
+// - DISCORD_BOT_TOKEN
+// Optional für dauerhafte Speicherung der Projekte über Worker-Neustarts hinweg:
+// - SHOP_KV (KV Namespace Binding)
+
+const MEMORY_STATE = {
+  projects: null
+};
 
 function pemToArrayBuffer(pem) {
   const cleaned = String(pem || "")
@@ -40,7 +48,7 @@ async function getGoogleDriveAccessToken(env) {
   const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = base64UrlEncode(JSON.stringify({
     iss: email,
-    scope: "https://www.googleapis.com/auth/drive.readonly",
+    scope: "https://www.googleapis.com/auth/drive",
     aud: "https://oauth2.googleapis.com/token",
     iat: now,
     exp: now + 3600
@@ -107,6 +115,169 @@ async function listDriveItems(accessToken, parentId, mimeClause = "") {
   return Array.isArray(json.files) ? json.files : [];
 }
 
+async function ensureDriveFolderAndReadme(accessToken, shopFolderId, folderName, projectName, roleName) {
+  const existingFolders = await listDriveItems(
+    accessToken,
+    shopFolderId,
+    "mimeType = 'application/vnd.google-apps.folder'"
+  );
+
+  const targetKey = normalizeKey(folderName || projectName);
+  let targetFolder = existingFolders.find((f) => normalizeKey(f.name) === targetKey);
+
+  if (!targetFolder) {
+    const createRes = await fetch("https://www.googleapis.com/drive/v3/files", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: folderName || projectName,
+        mimeType: "application/vnd.google-apps.folder",
+        parents: [shopFolderId]
+      })
+    });
+    if (!createRes.ok) {
+      throw new Error(`Drive Ordner konnte nicht angelegt werden (${createRes.status})`);
+    }
+    targetFolder = await createRes.json();
+  }
+
+  const existingFiles = await listDriveItems(accessToken, targetFolder.id);
+  const hasReadme = existingFiles.some((f) => String(f.name || "").toUpperCase() === "HINWEIS.TXT");
+
+  if (!hasReadme) {
+    const readmeBody = [
+      `Projekt: ${projectName}`,
+      `Ordner: Shop/${folderName || projectName}`,
+      `Discord-Rolle: ${roleName}`,
+      "",
+      "Lege hier deine Produktbilder ab (z. B. tshirt.jpg, hoodie.jpg, zipper.jpg, tasse.jpg).",
+      "Danach kannst du die Dateien im Admin-Bereich unter 'Produkte & Texte' per Dropdown auswählen."
+    ].join("\n");
+
+    const boundary = "efl_boundary_" + Date.now();
+    const multipart =
+      `--${boundary}\r\n` +
+      `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+      `${JSON.stringify({ name: "HINWEIS.TXT", parents: [targetFolder.id] })}\r\n` +
+      `--${boundary}\r\n` +
+      `Content-Type: text/plain; charset=UTF-8\r\n\r\n` +
+      `${readmeBody}\r\n` +
+      `--${boundary}--`;
+
+    await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": `multipart/related; boundary=${boundary}`
+      },
+      body: multipart
+    });
+  }
+
+  return targetFolder;
+}
+
+async function ensureDiscordRoleIfConfigured(env, roleName) {
+  const cleanRole = String(roleName || "").trim();
+  if (!cleanRole || !env.DISCORD_GUILD_ID || !env.DISCORD_BOT_TOKEN) {
+    return false;
+  }
+
+  const guildId = encodeURIComponent(env.DISCORD_GUILD_ID);
+  const headers = {
+    Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
+    "Content-Type": "application/json"
+  };
+
+  const rolesRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}/roles`, { headers });
+  if (rolesRes.ok) {
+    const roles = await rolesRes.json();
+    const exists = Array.isArray(roles) && roles.some(
+      (r) => String(r.name || "").toLowerCase() === cleanRole.toLowerCase()
+    );
+    if (exists) return false;
+  }
+
+  const createRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}/roles`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      name: cleanRole,
+      mentionable: false
+    })
+  });
+
+  return createRes.ok;
+}
+
+async function saveProjectsState(env, projects) {
+  MEMORY_STATE.projects = projects;
+  if (env.SHOP_KV) {
+    await env.SHOP_KV.put("projects_v1", JSON.stringify(projects));
+  }
+}
+
+async function loadProjectsState(env) {
+  if (env.SHOP_KV) {
+    const raw = await env.SHOP_KV.get("projects_v1");
+    if (raw) {
+      try {
+        return JSON.parse(raw);
+      } catch (_) {}
+    }
+  }
+  return MEMORY_STATE.projects;
+}
+
+async function handleProvisionProject(request, env) {
+  const body = await request.json();
+  const project = body && body.project;
+  if (!project || !project.name) {
+    return Response.json({ error: "Ungültige Projektdaten" }, { status: 400 });
+  }
+
+  let driveCreated = false;
+  let folderId = "";
+
+  if (env.GOOGLE_DRIVE_SHOP_FOLDER_ID) {
+    const accessToken = await getGoogleDriveAccessToken(env);
+    const folder = await ensureDriveFolderAndReadme(
+      accessToken,
+      env.GOOGLE_DRIVE_SHOP_FOLDER_ID,
+      project.imageFolder || project.name,
+      project.name,
+      project.requiredRole || project.name
+    );
+    folderId = folder.id || "";
+    driveCreated = Boolean(folderId);
+  }
+
+  const discordRoleCreated = await ensureDiscordRoleIfConfigured(env, project.requiredRole);
+
+  const currentProjects = (await loadProjectsState(env)) || [];
+  const enrichedProject = {
+    ...project,
+    driveFolderId: folderId || project.driveFolderId || ""
+  };
+  const idx = currentProjects.findIndex((p) => p.id === enrichedProject.id);
+  if (idx >= 0) {
+    currentProjects[idx] = enrichedProject;
+  } else {
+    currentProjects.push(enrichedProject);
+  }
+  await saveProjectsState(env, currentProjects);
+
+  return Response.json({
+    ok: true,
+    project: enrichedProject,
+    driveCreated,
+    discordRoleCreated
+  });
+}
+
 async function handleProjectFilesRequest(request, env, url) {
   const shopFolderId = env.GOOGLE_DRIVE_SHOP_FOLDER_ID;
   if (!shopFolderId) {
@@ -123,10 +294,7 @@ async function handleProjectFilesRequest(request, env, url) {
     "mimeType = 'application/vnd.google-apps.folder'"
   );
 
-  const targets = [folderParam, nameParam]
-    .filter(Boolean)
-    .map((v) => normalizeKey(v));
-
+  const targets = [folderParam, nameParam].filter(Boolean).map(normalizeKey);
   const matched = subFolders.find((f) => targets.includes(normalizeKey(f.name)));
   if (!matched) {
     return Response.json({ files: [] });
@@ -153,30 +321,24 @@ async function handleProjectFilesRequest(request, env, url) {
 
 async function handleArchiveFilesRequest(request, env) {
   const shopFolderId = env.GOOGLE_DRIVE_SHOP_FOLDER_ID;
-  if (!shopFolderId && !env.GOOGLE_DRIVE_RONDELL_FOLDER_ID) {
+  if (!shopFolderId) {
     return Response.json({ files: [] });
   }
 
   const accessToken = await getGoogleDriveAccessToken(env);
-  let rondellFolderId = env.GOOGLE_DRIVE_RONDELL_FOLDER_ID || "";
-
-  if (!rondellFolderId && shopFolderId) {
-    const subFolders = await listDriveItems(
-      accessToken,
-      shopFolderId,
-      "mimeType = 'application/vnd.google-apps.folder'"
-    );
-    const found = subFolders.find((f) => normalizeKey(f.name) === "rondell");
-    if (found) rondellFolderId = found.id;
-  }
-
-  if (!rondellFolderId) {
+  const subFolders = await listDriveItems(
+    accessToken,
+    shopFolderId,
+    "mimeType = 'application/vnd.google-apps.folder'"
+  );
+  const rondellFolder = subFolders.find((f) => normalizeKey(f.name) === "rondell");
+  if (!rondellFolder) {
     return Response.json({ files: [] });
   }
 
   const imageFiles = await listDriveItems(
     accessToken,
-    rondellFolderId,
+    rondellFolder.id,
     "mimeType contains 'image/'"
   );
 
@@ -226,7 +388,9 @@ async function handleDriveImageProxy(env, url) {
   });
 }
 
-// In deinem bestehenden Worker-Fetch-Handler aufrufen:
-// - /api/project-files -> handleProjectFilesRequest(request, env, url)
-// - /api/archive-files -> handleArchiveFilesRequest(request, env)
-// - /api/drive-image   -> handleDriveImageProxy(env, url)
+// In deinem bestehenden Worker-Fetch-Handler verdrahten:
+// - POST /api/projects/provision -> handleProvisionProject(request, env)
+// - POST /api/projects           -> saveProjectsState(env, (await request.json()).projects || [])
+// - GET  /api/project-files      -> handleProjectFilesRequest(request, env, url)
+// - GET  /api/archive-files      -> handleArchiveFilesRequest(request, env)
+// - GET  /api/drive-image        -> handleDriveImageProxy(env, url)
