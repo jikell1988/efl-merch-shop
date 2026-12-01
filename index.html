@@ -1,0 +1,4127 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Escape from LAN — Merch Shop</title>
+  <style>
+    :root {
+      --text: #f3f6fb;
+      --muted: #9da8bc;
+      --accent: #3b82f6;
+      --accent-bright: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent-border: rgba(96, 165, 250, 0.48);
+      --pink: #ff2a85;
+      --pink-deep: #f20569;
+      --glass-bg: rgba(14, 19, 29, 0.64);
+      --glass-border: rgba(226, 238, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.18);
+      --card-bg: rgba(19, 25, 38, 0.50);
+      --card-hover: rgba(59, 130, 246, 0.12);
+      --industrial-stripe: repeating-linear-gradient(
+        -55deg,
+        rgba(240, 244, 250, 0.24) 0px,
+        rgba(240, 244, 250, 0.24) 7px,
+        transparent 7px,
+        transparent 16px
+      );
+      --industrial-dots: radial-gradient(
+        rgba(240, 244, 250, 0.22) 1.25px,
+        transparent 1.25px
+      );
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.18), rgba(18, 20, 26, 0.14) 44%, transparent 66%),
+        linear-gradient(165deg, #16181e 0%, #101216 58%, #0b0c0f 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 15vh 16px 56px;
+    }
+
+    .glass-window {
+      position: relative;
+      z-index: 100;
+      width: 100%;
+      max-width: 1120px;
+      min-height: 560px;
+      background:
+        radial-gradient(ellipse 75% 42% at 50% 100%, rgba(71, 78, 92, 0.24), rgba(43, 48, 59, 0.10) 55%, transparent 78%),
+        radial-gradient(circle at 12% 10%, rgba(156, 163, 175, 0.12), transparent 42%),
+        linear-gradient(165deg, rgba(35, 39, 48, 0.76) 0%, var(--glass-bg) 56%, rgba(20, 23, 30, 0.80) 100%);
+      backdrop-filter: blur(26px) saturate(135%);
+      -webkit-backdrop-filter: blur(26px) saturate(135%);
+      border: 1.5px solid rgba(226, 232, 240, 0.22);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -3px 14px rgba(30, 34, 43, 0.36),
+        inset 2px 0 10px rgba(148, 163, 184, 0.07),
+        inset -2px 0 10px rgba(148, 163, 184, 0.07),
+        0 0 0 1px rgba(148, 163, 184, 0.12),
+        0 28px 72px rgba(15, 18, 24, 0.42),
+        0 34px 88px rgba(0, 0, 0, 0.68);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+
+    .glass-window::before {
+      content: "SYS.01 // EFL-MFG";
+      position: absolute;
+      top: 10px;
+      right: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.14em;
+      color: rgba(240, 244, 250, 0.24);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .glass-window::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 8px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--industrial-stripe);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .glass-window > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .archive-glass-window {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 100%, rgba(71, 78, 92, 0.22), rgba(43, 48, 59, 0.08) 60%, transparent 82%),
+        linear-gradient(165deg, rgba(35, 39, 48, 0.72) 0%, var(--glass-bg) 100%);
+      backdrop-filter: blur(26px) saturate(135%);
+      -webkit-backdrop-filter: blur(26px) saturate(135%);
+      border: 1.5px solid rgba(226, 232, 240, 0.20);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.20),
+        inset 0 -2px 12px rgba(30, 34, 43, 0.32),
+        0 22px 60px rgba(15, 18, 24, 0.36),
+        0 26px 70px rgba(0, 0, 0, 0.62);
+      border-radius: 22px;
+      padding: 16px 16px 24px;
+      overflow: hidden;
+    }
+
+    .archive-glass-window::after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 7px;
+      height: 7px;
+      background-image: var(--industrial-dots);
+      background-size: 9px 4px;
+      background-repeat: repeat-x;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .archive-strip-viewport {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .archive-strip-track {
+      --gap: 12px;
+      --unit: calc((100% - (var(--gap) * 4)) / 4);
+      display: flex;
+      align-items: center;
+      gap: var(--gap);
+      transform: translateX(calc(-0.5 * var(--unit) - (0.5 * var(--gap))));
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .archive-tile {
+      position: relative;
+      flex: 0 0 var(--unit);
+      height: 170px;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(240, 244, 250, 0.14);
+      background: rgba(10, 12, 16, 0.45);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .archive-tile:hover {
+      transform: scale(1.02);
+      border-color: var(--accent);
+    }
+
+    .archive-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    .archive-img-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .archive-lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(8, 10, 14, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .archive-lightbox-glass {
+      max-width: min(760px, 90vw);
+      max-height: 78vh;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(20, 23, 30, 0.84);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(240, 244, 250, 0.22);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .archive-lightbox-glass img {
+      display: block;
+      max-width: 100%;
+      max-height: calc(78vh - 28px);
+      border-radius: 12px;
+      object-fit: contain;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 28px;
+      border-bottom: 1px solid rgba(240, 244, 250, 0.09);
+    }
+
+    .topbar-left {
+      justify-self: start;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-admin-btn {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .header-admin-btn:hover,
+    .header-admin-btn.active {
+      background: #222630;
+      color: #ffffff;
+    }
+
+    .preview-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .role-preview-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px 0;
+    }
+
+    .role-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(240, 244, 250, 0.15);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .role-toggle-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #93c5fd;
+      font-weight: 700;
+    }
+
+    .btn-danger-mini {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(248, 113, 113, 0.14);
+      color: #fca5a5;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-danger-mini:hover {
+      background: rgba(248, 113, 113, 0.26);
+    }
+
+    .topbar-center {
+      justify-self: center;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-right {
+      justify-self: end;
+    }
+
+    .center-nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .center-nav-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .center-nav-btn.active {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(240, 244, 250, 0.20);
+    }
+
+    .cart-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(240, 244, 250, 0.15);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cart-nav-btn:hover,
+    .cart-nav-btn.active {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .cart-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #222630;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .user-menu {
+      position: relative;
+      z-index: 60;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(240, 244, 250, 0.15);
+      color: var(--text);
+      padding: 6px 14px 6px 7px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .user-pill:hover {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #222630;
+      color: #ffffff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 0.84rem;
+    }
+
+    .user-dropdown {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 10px);
+      width: 325px;
+      color: var(--text);
+      background: rgba(16, 19, 26, 0.99);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(240, 244, 250, 0.22);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82);
+      z-index: 1500;
+    }
+
+    .user-dropdown * {
+      opacity: 1;
+    }
+
+    .dropdown-header {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(240, 244, 250, 0.09);
+    }
+
+    .dropdown-header strong {
+      display: block;
+      font-size: 0.98rem;
+      letter-spacing: 0.02em;
+    }
+
+    .dropdown-header small {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .role-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .role-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #93c5fd;
+      font-weight: 700;
+    }
+
+    .role-chip.admin {
+      background: rgba(240, 244, 250, 0.11);
+      border-color: rgba(240, 244, 250, 0.28);
+      color: var(--text);
+    }
+
+    .dropdown-group {
+      margin-bottom: 14px;
+    }
+
+    .dropdown-group label {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .dropdown-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dropdown-group select,
+    .dropdown-group input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(240, 244, 250, 0.16);
+      background: rgba(0, 0, 0, 0.36);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .btn-mini {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #222630;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .btn-mini:hover {
+      background: #2e3442;
+    }
+
+    .btn-menu-item {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(240, 244, 250, 0.15);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.2s;
+      margin-bottom: 8px;
+    }
+
+    .btn-menu-item:hover {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .btn-menu-item.admin-link {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: #93c5fd;
+    }
+
+    .btn-logout {
+      width: 100%;
+      margin-top: 2px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .locked-note {
+      font-size: 0.78rem;
+      color: #93c5fd;
+      margin-top: 4px;
+    }
+
+    .content {
+      padding: 28px;
+      width: 100%;
+    }
+
+    .status-bar {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px 16px 26px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(240, 244, 250, 0.10);
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+      overflow: hidden;
+    }
+
+    .status-bar::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: var(--industrial-stripe);
+      border-right: 1px solid rgba(240, 244, 250, 0.14);
+    }
+
+    .status-bar h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-bar p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .phase-tag {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #93c5fd;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      width: 100%;
+    }
+
+    .project-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid rgba(240, 244, 250, 0.12);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: 0.2s;
+    }
+
+    .project-card::after,
+    .product-card::after {
+      content: "";
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid rgba(240, 244, 250, 0.24);
+      border-right: 2px solid rgba(240, 244, 250, 0.24);
+      pointer-events: none;
+    }
+
+    .project-card.unlocked:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .project-card.unlocked:hover::after,
+    .product-card:hover::after,
+    .product-card.selected::after {
+      border-color: var(--accent);
+    }
+
+    .project-card.locked {
+      opacity: 0.62;
+      background: rgba(10, 12, 16, 0.35);
+      border-style: dashed;
+    }
+
+    .project-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
+    }
+
+    .role-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .role-badge.granted {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: #222630;
+      color: var(--pink-deep);
+      border: 1px solid rgba(242, 5, 105, 0.55);
+      box-shadow: 0 0 10px rgba(242, 5, 105, 0.16);
+      overflow: hidden;
+    }
+
+    .role-badge.denied {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border: 1px solid rgba(240, 244, 250, 0.12);
+    }
+
+    .project-card h3 {
+      margin: 10px 0 6px 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .project-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .project-progress-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(240, 244, 250, 0.09);
+    }
+
+    .project-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      margin-bottom: 7px;
+    }
+
+    .project-progress-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .project-progress-percent {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .project-progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      border: 1px solid rgba(240, 244, 250, 0.09);
+    }
+
+    .project-progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .project-progress-steps {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.66rem;
+      color: var(--muted);
+    }
+
+    .project-progress-steps span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .project-progress-steps span.done {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .project-progress-steps span.current {
+      color: #93c5fd;
+      font-weight: 800;
+    }
+
+    .project-dates {
+      margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .btn-project-open {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: none;
+      background: #222630;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-project-open:hover:not([disabled]) {
+      background: #2e3442;
+    }
+
+    .btn-project-open[disabled] {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .btn-back-projects {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(240, 244, 250, 0.16);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-back-projects:hover {
+      border-color: var(--accent);
+    }
+
+    .shop-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: start;
+      width: 100%;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      width: 100%;
+    }
+
+    .product-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid rgba(240, 244, 250, 0.11);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: left;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .product-card:hover,
+    .product-card.selected {
+      background: var(--card-hover);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .product-thumb {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 10px;
+      background: rgba(10, 12, 16, 0.35);
+      border: 1px dashed rgba(240, 244, 250, 0.16);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .product-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .product-card h3 {
+      margin: 0 0 4px 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .product-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .side-panel {
+      position: relative;
+      background: rgba(13, 15, 21, 0.56);
+      border: 1px solid rgba(240, 244, 250, 0.13);
+      border-radius: 14px;
+      padding: 22px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .side-panel::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 54px;
+      height: 8px;
+      background-image: var(--industrial-dots);
+      background-size: 9px 4px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .side-panel h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .side-panel p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .field {
+      margin-top: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .sizes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sizes button {
+      background: #1d2029;
+      border: 1px solid rgba(240, 244, 250, 0.16);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .sizes button.active,
+    .sizes button.active:hover {
+      background-color: rgba(242, 5, 105, 0.18) !important;
+      background-image: none !important;
+      color: #ffffff !important;
+      border-color: var(--pink) !important;
+      box-shadow: 0 0 0 1px rgba(255, 42, 133, 0.45), 0 0 12px rgba(242, 5, 105, 0.35) !important;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(240, 244, 250, 0.16);
+      background: rgba(0, 0, 0, 0.34);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      margin-top: 18px;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #222630;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #2e3442;
+    }
+
+    .btn-ghost {
+      margin-top: 10px;
+      width: 100%;
+      padding: 9px 14px;
+      border: 1px solid rgba(240, 244, 250, 0.16);
+      border-radius: 8px;
+      background: #1d2029;
+      color: var(--muted);
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(240, 244, 250, 0.09);
+      gap: 12px;
+    }
+
+    .admin-box {
+      background: rgba(13, 15, 21, 0.56);
+      border: 1px solid rgba(240, 244, 250, 0.13);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .admin-box h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .admin-box p.admin-sub {
+      margin: 0 0 16px 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .admin-project-item {
+      border: 1px solid rgba(240, 244, 250, 0.11);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .admin-project-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(240, 244, 250, 0.09);
+      font-size: 0.88rem;
+    }
+
+    .check-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .inline-add-product {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .inline-add-product input[type="text"] {
+      padding: 8px 10px;
+      font-size: 0.86rem;
+    }
+
+    .inline-add-product select {
+      width: auto;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .admin-subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 6px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.30);
+      border: 1px solid rgba(240, 244, 250, 0.09);
+    }
+
+    .admin-subtab-btn {
+      background: #1d2029;
+      border: 1px solid rgba(240, 244, 250, 0.16);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .admin-subtab-btn:hover {
+      color: var(--text);
+      background: #2b303c;
+    }
+
+    .admin-subtab-btn.active {
+      background: #222630;
+      color: #ffffff;
+    }
+
+    .admin-project-picker {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .admin-proj-chip {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(240, 244, 250, 0.14);
+      background: #1d2029;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .admin-proj-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+
+    .admin-prod-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(240, 244, 250, 0.09);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-prod-edit-card {
+      border: 1px solid rgba(240, 244, 250, 0.11);
+      border-radius: 10px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      margin-bottom: 12px;
+    }
+
+    .hide {
+      display: none !important;
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding-top: 12vh;
+      }
+      .topbar {
+        grid-template-columns: auto auto auto;
+        padding: 14px 16px;
+        gap: 8px;
+      }
+      .user-dropdown {
+        left: 0;
+        right: auto;
+        width: min(300px, calc(100vw - 32px));
+      }
+      .projects-grid,
+      .shop-layout,
+      .product-grid {
+        grid-template-columns: 1fr;
+      }
+      .archive-glass-window {
+        max-width: 100%;
+        padding: 12px 12px 20px;
+      }
+      .archive-tile {
+        height: 120px;
+      }
+    }
+
+    button:not(.sizes button.active),
+    [role="button"]:not(.sizes button.active),
+    input[type="button"],
+    input[type="submit"],
+    .btn-primary,
+    .btn-mini,
+    .btn-project-open,
+    .header-admin-btn,
+    .admin-subtab-btn.active,
+    .cart-nav-btn.active,
+    .role-toggle-pill.active {
+      background-color: #222630;
+      background-image: none;
+      color: #f4f6fa;
+      border: 1px solid rgba(240, 244, 250, 0.24);
+    }
+
+    button:hover:not([disabled]):not(.sizes button.active),
+    [role="button"]:hover:not([disabled]):not(.sizes button.active),
+    input[type="button"]:hover:not([disabled]),
+    input[type="submit"]:hover:not([disabled]),
+    .btn-primary:hover:not([disabled]),
+    .btn-mini:hover:not([disabled]),
+    .btn-project-open:hover:not([disabled]),
+    .header-admin-btn:hover,
+    .header-admin-btn.active,
+    .admin-subtab-btn.active:hover,
+    .cart-nav-btn.active:hover,
+    .role-toggle-pill.active:hover {
+      background-color: #303644;
+      background-image: none;
+      color: #ffffff;
+      border-color: var(--pink-deep);
+    }
+
+    button[disabled],
+    .btn-project-open[disabled] {
+      background-color: #191c24;
+      background-image: none;
+      color: #8f98a8;
+      border-color: rgba(240, 244, 250, 0.10);
+    }
+
+    .btn-logout,
+    .btn-danger-mini {
+      background-color: #262127;
+      color: #ffb3cf;
+      border-color: rgba(242, 5, 105, 0.45);
+    }
+
+    .btn-logout:hover,
+    .btn-danger-mini:hover {
+      background-color: #352730;
+      color: #ffffff;
+      border-color: var(--pink-deep);
+    }
+
+    @keyframes glitch-text-skew {
+      0%, 94%, 100% { transform: translate(0, 0) skew(0deg); }
+      95% { transform: translate(-1.5px, 0.5px) skew(-4deg); }
+      96% { transform: translate(2px, -0.5px) skew(4deg); }
+      97% { transform: translate(-1px, 0) skew(-2deg); }
+    }
+
+    @keyframes glitch-slice-1 {
+      0%, 93%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+      94.5% { clip-path: inset(12% 0 58% 0); transform: translate(-2.5px, -1px); }
+      96% { clip-path: inset(55% 0 18% 0); transform: translate(2.5px, 1px); }
+      97.5% { clip-path: inset(28% 0 42% 0); transform: translate(-2px, 0.5px); }
+    }
+
+    @keyframes glitch-slice-2 {
+      0%, 94%, 100% { clip-path: inset(100% 0 0 0); transform: translate(0, 0); }
+      95% { clip-path: inset(62% 0 12% 0); transform: translate(2.5px, 1px); }
+      96.5% { clip-path: inset(18% 0 52% 0); transform: translate(-2.5px, -1px); }
+      98% { clip-path: inset(44% 0 26% 0); transform: translate(2px, -0.5px); }
+    }
+
+    .role-badge.granted .glitch-text-layer {
+      position: relative;
+      display: inline-block;
+      z-index: 2;
+      color: var(--pink-deep);
+      text-shadow: 0 0 8px rgba(242, 5, 105, 0.35);
+      animation-name: glitch-text-skew;
+      animation-duration: var(--glitch-dur-skew, 9.5s);
+      animation-delay: var(--glitch-delay-skew, 0s);
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    .role-badge.granted .glitch-text-layer::before,
+    .role-badge.granted .glitch-text-layer::after {
+      content: attr(data-glitch-text);
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      z-index: 3;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      letter-spacing: inherit;
+      line-height: inherit;
+      white-space: nowrap;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    .role-badge.granted .glitch-text-layer::before {
+      color: #ff66a8;
+      text-shadow: -1.5px 0 #ff2a85;
+      animation-name: glitch-slice-1;
+      animation-duration: var(--glitch-dur-s1, 8.2s);
+      animation-delay: var(--glitch-delay-s1, -1.5s);
+    }
+
+    .role-badge.granted .glitch-text-layer::after {
+      color: #ffd1e6;
+      text-shadow: 1.5px 0 #c90457;
+      animation-name: glitch-slice-2;
+      animation-duration: var(--glitch-dur-s2, 10.4s);
+      animation-delay: var(--glitch-delay-s2, -4.2s);
+    }
+
+    .project-card.unlocked:hover .role-badge.granted {
+      background: #2b303c;
+      border-color: var(--pink-deep);
+      box-shadow: 0 0 14px rgba(242, 5, 105, 0.28);
+    }
+
+    @keyframes errSliceTop {
+      0%, 86%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0, 0) skewX(0deg); }
+      87.5% { clip-path: inset(8% 0 68% 0); transform: translate(-10px, -2px) skewX(-8deg); }
+      89% { clip-path: inset(18% 0 54% 0); transform: translate(12px, 1px) skewX(6deg); }
+      90.5% { clip-path: inset(4% 0 76% 0); transform: translate(-6px, 0) skewX(-4deg); }
+    }
+
+    @keyframes errSliceMid {
+      0%, 84%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+      85.5% { clip-path: inset(36% 0 38% 0); transform: translate(14px, 0); }
+      87% { clip-path: inset(42% 0 32% 0); transform: translate(-14px, 1px); }
+      88.5% { clip-path: inset(30% 0 46% 0); transform: translate(8px, -1px); }
+    }
+
+    @keyframes errSliceBot {
+      0%, 88%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+      89.5% { clip-path: inset(66% 0 12% 0); transform: translate(-11px, 1px); }
+      91% { clip-path: inset(74% 0 6% 0); transform: translate(11px, -1px); }
+      92.5% { clip-path: inset(60% 0 20% 0); transform: translate(-5px, 0); }
+    }
+
+    @keyframes errTearBurst {
+      0%, 78%, 100% { opacity: 0; transform: scaleX(0.92) translateX(0); }
+      79.5% { opacity: 0.95; transform: scaleX(1.06) translateX(-14px); }
+      81% { opacity: 0.72; transform: scaleX(0.96) translateX(16px); }
+      82.5% { opacity: 0.9; transform: scaleX(1.03) translateX(-7px); }
+      84% { opacity: 0; transform: scaleX(1) translateX(0); }
+    }
+
+    @keyframes errFlickerHard {
+      0%, 93%, 100% { opacity: 1; }
+      94% { opacity: 0.35; }
+      95% { opacity: 1; }
+      96% { opacity: 0.55; }
+      97% { opacity: 1; }
+    }
+
+    .cp-login-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 42, 95, 0.08), rgba(0, 0, 0, 0.94) 62%, #000000 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .cp-login-backdrop.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cp-login-card {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      background: #050507;
+      border: 1px solid rgba(255, 64, 112, 0.45);
+      border-radius: 14px;
+      padding: 28px 26px 24px;
+      color: #f8fafc;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 0 48px rgba(255, 36, 86, 0.22),
+        0 30px 90px rgba(0, 0, 0, 0.95);
+      overflow: hidden;
+      animation: errFlickerHard 7.5s linear infinite;
+    }
+
+    .cp-login-card::before {
+      content: "01001110%25ERR_SOCKET::0xFF4A  //  STREAM_DESYNC  //  %mbtu*#&@  //  AUTH_GATE_09";
+      position: absolute;
+      left: -18px;
+      right: -18px;
+      top: 44%;
+      padding: 3px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      color: #ffffff;
+      background: linear-gradient(90deg, rgba(255, 38, 88, 0.88) 0%, rgba(255, 72, 118, 0.95) 50%, rgba(255, 38, 88, 0.85) 100%);
+      text-shadow: -2px 0 #00f0ff, 2px 0 #ff0055;
+      pointer-events: none;
+      z-index: 4;
+      animation: errTearBurst 5.2s steps(2, end) infinite;
+    }
+
+    .cp-login-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.045) 0px,
+        rgba(255, 255, 255, 0.045) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .cp-login-card > * {
+      position: relative;
+      z-index: 5;
+    }
+
+    .cp-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ff4778;
+      margin-bottom: 12px;
+    }
+
+    .cp-status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff2a5f;
+      box-shadow: 0 0 10px #ff2a5f, 2px 0 6px #ffffff;
+      margin-right: 6px;
+    }
+
+    .cp-glitch-title {
+      position: relative;
+      display: inline-block;
+      margin: 0 0 8px 0;
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: -2px 0 #ff1e56, 2px 0 #00e5ff;
+    }
+
+    .cp-glitch-title::before,
+    .cp-glitch-title::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      pointer-events: none;
+      letter-spacing: 0.14em;
+    }
+
+    .cp-glitch-title::before {
+      color: #ff245e;
+      text-shadow: -4px 0 #ffffff, 3px 0 #ff004c;
+      animation: errSliceTop 3.9s steps(2, end) infinite;
+    }
+
+    .cp-glitch-title::after {
+      color: #ffffff;
+      text-shadow: 5px 0 #ff245e, -4px 0 #00e5ff;
+      animation: errSliceMid 4.4s steps(2, end) infinite;
+    }
+
+    .cp-login-desc {
+      margin: 0 0 18px 0;
+      color: #b5bcc9;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .cp-auth-box {
+      background: rgba(8, 9, 13, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .cp-auth-box label {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #9aa4b6;
+      margin-bottom: 7px;
+      margin-top: 10px;
+    }
+
+    .cp-auth-box label:first-child {
+      margin-top: 0;
+    }
+
+    .cp-role-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .cp-role-chip {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background-color: #14171f;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .cp-role-chip.selected {
+      background-color: rgba(255, 36, 94, 0.22);
+      border-color: #ff245e;
+      color: #ffffff;
+      text-shadow: -1.5px 0 #ff245e, 1.5px 0 #ffffff;
+      box-shadow: 0 0 14px rgba(255, 36, 94, 0.35);
+    }
+
+    .cp-discord-btn {
+      position: relative;
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 42, 95, 0.85);
+      background-color: #0c0d12;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-shadow: -2px 0 #ff1e56, 2px 0 #00e5ff;
+      box-shadow: 0 0 22px rgba(255, 30, 86, 0.28), inset 0 0 12px rgba(255, 30, 86, 0.16);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cp-discord-btn::before {
+      content: attr(data-glitch);
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ff1e56;
+      color: #ffffff;
+      text-shadow: -3px 0 #000000, 3px 0 #ffffff;
+      pointer-events: none;
+      animation: errSliceBot 4.1s steps(2, end) infinite;
+    }
+
+    .cp-discord-btn:hover:not([disabled]) {
+      transform: translateY(-1px);
+      border-color: #ffffff;
+      box-shadow: 0 0 28px rgba(255, 30, 86, 0.55);
+    }
+
+    .cp-progress-wrap {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #07080c;
+      border: 1px solid rgba(255, 42, 95, 0.55);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      color: #ffd6e2;
+      text-shadow: -1px 0 #ff1e56, 1px 0 #00e5ff;
+    }
+
+    .cp-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .cp-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff1e56, #ffffff, #ff1e56);
+      box-shadow: 0 0 14px rgba(255, 30, 86, 0.8);
+      transition: width 0.28s ease;
+    }
+
+    .bp-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 7, 11, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .bp-popup-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(165deg, rgba(28, 32, 42, 0.96), rgba(14, 17, 24, 0.98));
+      border: 1px solid rgba(242, 5, 105, 0.45);
+      border-radius: 16px;
+      padding: 22px 22px 20px;
+      color: var(--text);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 28px rgba(242, 5, 105, 0.16);
+    }
+
+    .bp-popup-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ff66a8;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .bp-popup-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .bp-popup-card p {
+      margin: 0 0 12px 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .bp-popup-value {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(240, 244, 250, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      color: #ffffff;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+
+    .bp-admin-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 9px;
+      background: rgba(242, 5, 105, 0.08);
+      border: 1px solid rgba(242, 5, 105, 0.35);
+    }
+
+    .bp-admin-box small {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ff85b8;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .history-card {
+      border: 1px solid rgba(240, 244, 250, 0.12);
+      background: rgba(19, 25, 38, 0.50);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- DISCORD-LOGIN OVERLAY -->
+  <div class="cp-login-backdrop" id="cp-login-backdrop" role="dialog" aria-modal="true" aria-labelledby="cp-login-heading">
+    <div class="cp-login-card">
+      <div class="cp-top-meta">
+        <span><span class="cp-status-dot"></span>NETLINK // DISCORD-AUTH</span>
+        <span>EFL-GRID v2.6</span>
+      </div>
+
+      <h2 class="cp-glitch-title" id="cp-login-heading" data-text="DISCORD LINK">DISCORD LINK</h2>
+      <p class="cp-login-desc">
+        Discord-Account verbinden und Rollen abgleichen.
+      </p>
+
+      <div class="cp-auth-box" id="cp-real-auth-info">
+        <p style="margin:0; font-size:0.86rem; color:#cbd5e1; line-height:1.45;">
+          Du wirst zu Discord weitergeleitet, meldest dich an und dein Worker prüft automatisch deine Rollen auf dem Server.
+        </p>
+        <div id="cp-auth-error-msg" class="hide" style="margin-top:10px; padding:8px 10px; border-radius:7px; background:rgba(255,36,94,0.16); border:1px solid rgba(255,36,94,0.55); color:#ffb3cf; font-size:0.8rem;"></div>
+      </div>
+
+      <button type="button" class="cp-discord-btn" id="cp-discord-login-btn" data-glitch="Mit Discord anmelden ▸">
+        Mit Discord anmelden ▸
+      </button>
+
+      <details style="margin-top:12px; font-size:0.78rem; color:#9aa4b6;">
+        <summary style="cursor:pointer; user-select:none;">Lokaler Test-Login (ohne Discord-Weiterleitung)</summary>
+        <div class="cp-auth-box" style="margin-top:8px; margin-bottom:0;">
+          <label for="cp-discord-handle-input">Test-Discord-Name</label>
+          <input type="text" id="cp-discord-handle-input" value="Gast_01" placeholder="Dein Discord-Name..." />
+
+          <label>Test-Rollen</label>
+          <div class="cp-role-pills" id="cp-role-selector">
+            <button type="button" class="cp-role-chip selected" data-role="Admin">Admin</button>
+            <button type="button" class="cp-role-chip selected" data-role="Escape From Lan 4">Escape From Lan 4</button>
+            <button type="button" class="cp-role-chip selected" data-role="Streamerlan2027">Streamerlan2027</button>
+          </div>
+
+          <button type="button" class="btn-mini" id="cp-test-login-btn" style="width:100%; margin-top:10px;">
+            Test-Login starten
+          </button>
+        </div>
+      </details>
+
+      <div class="cp-progress-wrap hide" id="cp-auth-progress">
+        <div id="cp-auth-status-text">Verbinde mit Discord...</div>
+        <div class="cp-progress-track">
+          <div class="cp-progress-bar" id="cp-auth-progress-bar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass-window">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="user-menu" id="user-menu">
+          <button type="button" class="user-pill" id="user-pill-btn" aria-expanded="false">
+            <div class="user-avatar" id="user-avatar">G</div>
+            <span id="user-name-label">Gast_01</span>
+            <span style="font-size: 0.75rem; color: var(--muted);">▾</span>
+          </button>
+
+          <div class="user-dropdown hide" id="user-dropdown">
+            <div class="dropdown-header">
+              <strong id="dropdown-discord-name">Gast_01</strong>
+              <small>Discord-Rollen</small>
+              <div class="role-chips" id="user-role-chips"></div>
+            </div>
+
+            <div class="dropdown-group">
+              <label for="active-nick-select">Aktiver Nickname</label>
+              <select id="active-nick-select"></select>
+            </div>
+
+            <div class="dropdown-group">
+              <label for="new-nick-input">Neuer Nickname</label>
+              <div class="dropdown-row">
+                <input type="text" id="new-nick-input" placeholder="Neuer Nick..." />
+                <button type="button" class="btn-mini" id="save-nick-btn">+</button>
+              </div>
+            </div>
+
+            <div class="dropdown-group">
+              <label for="backprint-input">Backprint-Nickname</label>
+              <div class="dropdown-row" id="backprint-edit-row">
+                <input type="text" id="backprint-input" placeholder="Einmalig festlegen..." />
+                <button type="button" class="btn-mini" id="lock-backprint-btn">Fixieren</button>
+              </div>
+              <div class="locked-note hide" id="backprint-locked-info"></div>
+              <div class="bp-admin-box hide" id="admin-backprint-override-box">
+                <small>Admin-Option: Backprint ändern</small>
+                <div class="dropdown-row">
+                  <input type="text" id="admin-backprint-input" placeholder="Neuer Backprint-Name..." />
+                  <button type="button" class="btn-mini" id="admin-save-backprint-btn">Setzen</button>
+                </div>
+                <button type="button" class="btn-ghost" id="admin-unlock-backprint-btn" style="margin-top: 6px; padding: 6px 10px; font-size: 0.78rem;">
+                  Sperre für Nutzer lösen
+                </button>
+              </div>
+            </div>
+
+            <div class="dropdown-group">
+              <label>Standardgrößen (Shirt / Hoodie)</label>
+              <div class="dropdown-row">
+                <select id="default-shirt-size" title="Standardgröße T-Shirt">
+                  <option value="S">Shirt: S</option>
+                  <option value="M">Shirt: M</option>
+                  <option value="L" selected>Shirt: L</option>
+                  <option value="XL">Shirt: XL</option>
+                  <option value="XXL">Shirt: XXL</option>
+                </select>
+                <select id="default-hoodie-size" title="Standardgröße Hoodie">
+                  <option value="S">Hoodie: S</option>
+                  <option value="M">Hoodie: M</option>
+                  <option value="L" selected>Hoodie: L</option>
+                  <option value="XL">Hoodie: XL</option>
+                  <option value="XXL">Hoodie: XXL</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="dropdown-group" style="margin-bottom: 4px;">
+              <button type="button" class="btn-menu-item admin-link hide" id="open-admin-btn">
+                Admin-Bereich
+              </button>
+              <button type="button" class="btn-menu-item" id="open-history-btn">Bestellhistorie</button>
+            </div>
+
+            <button type="button" class="btn-logout" id="logout-btn">Abmelden</button>
+          </div>
+        </div>
+        <button type="button" class="header-admin-btn hide" id="header-admin-badge" title="Admin-Bereich öffnen">Admin</button>
+      </div>
+
+      <div class="topbar-center">
+        <button type="button" class="center-nav-btn active" data-tab="projects">LAN-Projekte</button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="cart-nav-btn" data-tab="cart">
+          <svg class="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>Warenkorb</span>
+          <span class="badge" id="cart-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section id="tab-projects">
+        <div class="status-bar">
+          <div>
+            <h1>Laufende LAN-Projekte</h1>
+            <p>Bestellungen sind mit passender Discord-Rolle freigeschaltet.</p>
+          </div>
+        </div>
+
+        <div class="preview-banner hide" id="role-preview-banner">
+          <span id="role-preview-banner-text">Rollenvorschau aktiv</span>
+          <button type="button" class="btn-mini" id="reset-role-preview-btn">Vorschau beenden</button>
+        </div>
+
+        <div class="projects-grid" id="projects-grid"></div>
+      </section>
+
+      <section id="tab-shop" class="hide">
+        <div class="status-bar">
+          <div>
+            <button type="button" class="btn-back-projects" id="back-to-projects-btn" style="margin-bottom: 10px;">
+              ← Alle LAN-Projekte
+            </button>
+            <h1 id="project-title">LAN-Projekt</h1>
+            <p id="project-subtitle">Artikel wählen und Nickname festlegen.</p>
+          </div>
+          <div class="phase-tag" id="project-phase-tag">Phase: Bestellphase</div>
+        </div>
+
+        <div class="shop-layout">
+          <div class="product-grid" id="product-grid"></div>
+          <aside class="side-panel" id="side-panel"></aside>
+        </div>
+      </section>
+
+      <section id="tab-cart" class="hide">
+        <div class="status-bar">
+          <div>
+            <h1>Deine Auswahl</h1>
+            <p>Artikel prüfen und verbindlich an den Shop &amp; die Tabelle übermitteln.</p>
+          </div>
+          <button type="button" class="btn-back-projects" data-tab="projects">← Zu den Projekten</button>
+        </div>
+        <div id="cart-list"></div>
+      </section>
+
+      <section id="tab-history" class="hide">
+        <div class="status-bar">
+          <div>
+            <h1>Meine Bestellhistorie</h1>
+            <p>Deine abgeschlossenen LAN-Bestellungen.</p>
+          </div>
+          <button type="button" class="btn-back-projects" data-tab="projects">← Zu den Projekten</button>
+        </div>
+        <div id="history-list">
+          <p style="color: var(--muted);">Noch keine abgeschlossenen Bestellungen vorhanden.</p>
+        </div>
+      </section>
+
+      <section id="tab-admin" class="hide">
+        <div class="status-bar">
+          <div>
+            <h1>Admin-Bereich</h1>
+            <p>Projekte, Phasen und Produkte verwalten.</p>
+          </div>
+          <button type="button" class="btn-back-projects" data-tab="projects">← Zu den LAN-Projekten</button>
+        </div>
+
+        <div class="admin-subtabs" role="tablist" aria-label="Admin-Unterfenster">
+          <button type="button" class="admin-subtab-btn active" data-admin-subtab="projects">Projekte &amp; Phasen</button>
+          <button type="button" class="admin-subtab-btn" data-admin-subtab="create">Neues Projekt</button>
+          <button type="button" class="admin-subtab-btn" data-admin-subtab="products">Produkte &amp; Texte</button>
+          <button type="button" class="admin-subtab-btn" data-admin-subtab="preview">Rollenvorschau</button>
+        </div>
+
+        <div id="admin-subtab-projects" class="admin-box">
+          <h2>Bestehende Projekte &amp; Phasen</h2>
+          <p class="admin-sub">Projektphasen steuern oder Produkte bearbeiten.</p>
+          <div id="admin-projects-list"></div>
+
+          <div class="admin-project-item" style="margin-top: 16px;">
+            <div class="admin-project-top">
+              <div>
+                <strong>Backprint-Name verwalten (Admin)</strong><br />
+                <small style="color: var(--muted);" id="admin-panel-bp-status">Aktueller Backprint: nicht festgelegt</small>
+              </div>
+            </div>
+            <div class="dropdown-row" style="margin-top: 8px;">
+              <input type="text" id="admin-panel-bp-input" placeholder="Backprint-Name für Nutzer setzen..." />
+              <button type="button" class="btn-mini" id="admin-panel-bp-save-btn">Speichern</button>
+              <button type="button" class="btn-ghost" id="admin-panel-bp-unlock-btn" style="width: auto; margin: 0;">Entsperren</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="admin-subtab-create" class="admin-box hide">
+          <h2>Neues LAN-Projekt anlegen</h2>
+          <p class="admin-sub">Projekt anlegen und Discord-Rolle zuweisen.</p>
+
+          <div class="field" style="margin-top: 0;">
+            <label for="new-proj-name">Projektname</label>
+            <input type="text" id="new-proj-name" placeholder="z. B. Escape From Lan 5" />
+          </div>
+
+          <div class="field">
+            <label for="new-proj-role">Erforderliche Discord-Rolle</label>
+            <input type="text" id="new-proj-role" placeholder="z. B. Escape From Lan 5" />
+          </div>
+
+          <div class="field">
+            <label for="new-proj-phase">Startphase</label>
+            <select id="new-proj-phase">
+              <option value="Vorbereitung">Vorbereitung</option>
+              <option value="Bestellphase" selected>Bestellphase</option>
+              <option value="Druckerei-Angebot">Druckerei-Angebot</option>
+              <option value="Preisbestätigung">Preisbestätigung</option>
+              <option value="Produktion">Produktion</option>
+              <option value="Abgeschlossen">Abgeschlossen</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="new-proj-schedule">Zeitraum / Info</label>
+            <input type="text" id="new-proj-schedule" placeholder="z. B. LAN: Frühjahr 2027" />
+          </div>
+
+          <div class="field">
+            <label for="new-proj-desc">Kurzbeschreibung</label>
+            <textarea id="new-proj-desc" placeholder="Worum geht es bei dieser LAN?"></textarea>
+          </div>
+
+          <div class="field">
+            <label>Anfangs angebotene Produkte</label>
+            <div class="checklist" id="new-proj-products"></div>
+            <div class="inline-add-product" title="Weiteres selbstdefiniertes Produkt hinzufügen">
+              <input type="text" id="inline-custom-prod-name" placeholder="Eigenes Produkt (z. B. Cap)..." />
+              <select id="inline-custom-prod-mode" title="Konfigurationsart">
+                <option value="sizes">Größen + Nick</option>
+                <option value="nick">Nick only</option>
+              </select>
+              <button type="button" class="btn-mini" id="inline-add-prod-btn" title="Produkt hinzufügen">+</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="create-project-btn">LAN-Projekt erstellen</button>
+        </div>
+
+        <div id="admin-subtab-products" class="admin-box hide">
+          <div id="admin-products-editor"></div>
+        </div>
+
+        <div id="admin-subtab-preview" class="admin-box hide">
+          <h2>Rollenvorschau testen</h2>
+          <p class="admin-sub">Discord-Rollen simulieren und Projektzugriff prüfen.</p>
+          <div id="admin-role-preview-panel"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ZWEITES MILCHGLAS-FENSTER: BILDER-RÜCKBLICK -->
+  <section class="archive-glass-window" id="archive-glass-window" aria-label="Bilder-Rückblick alter LANs und Merch">
+    <div class="archive-strip-viewport" id="archive-strip-viewport">
+      <div class="archive-strip-track" id="archive-strip-track"></div>
+    </div>
+  </section>
+
+  <!-- VERGRÖSSERTES MITTIGES MILCHGLAS-FENSTER (LIGHTBOX) -->
+  <div class="archive-lightbox-backdrop hide" id="archive-lightbox-backdrop" title="Erneut klicken zum Minimieren">
+    <div class="archive-lightbox-glass" id="archive-lightbox-glass">
+      <img id="archive-lightbox-img" alt="Vergrößertes LAN- oder Merch-Bild" draggable="false" />
+    </div>
+  </div>
+
+  <!-- POPUP: BACKPRINT-NAME FIXIERT (NUR ADMIN KANN ÄNDERN) -->
+  <div class="bp-popup-backdrop hide" id="bp-lock-popup" role="dialog" aria-modal="true" aria-labelledby="bp-popup-title">
+    <div class="bp-popup-card">
+      <div class="bp-popup-kicker">Backprint · Hinweis</div>
+      <h3 id="bp-popup-title">Backprint-Name wurde fixiert</h3>
+      <p>
+        Dein Backprint-Name ist fixiert. Änderungen sind ab jetzt nur noch durch einen <strong>Admin</strong> möglich.
+      </p>
+      <div class="bp-popup-value" id="bp-popup-name-display">-</div>
+      <button type="button" class="btn-primary" id="bp-popup-ok-btn" style="margin-top: 0;">Verstanden</button>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_ROLE_NAME = "Admin";
+    const DISCORD_WORKER_URL = "https://efl-discord-auth.etienne-k.workers.dev";
+    const DISCORD_SESSION_STORAGE_KEY = "efl_discord_session_v1";
+    const AUTH_TOKEN_STORAGE_KEY = "efl_auth_bearer_token_v1";
+
+    let authToken = "";
+    let orderHistory = [];
+    let isSubmittingOrder = false;
+
+    const currentUser = {
+      discordName: "Gast_01",
+      roles: ["Admin", "Escape From Lan 4", "Streamerlan2027"],
+      nicknames: ["Gast_01"],
+      activeNickname: "Gast_01",
+      backprintNickname: "",
+      backprintLocked: false,
+      defaultShirtSize: "L",
+      defaultHoodieSize: "L"
+    };
+
+    const PROJECT_PHASES = [
+      "Vorbereitung",
+      "Bestellphase",
+      "Druckerei-Angebot",
+      "Preisbestätigung",
+      "Produktion",
+      "Abgeschlossen"
+    ];
+
+    let products = [
+      {
+        id: "tshirt",
+        name: "T-Shirt",
+        price: 7.90,
+        short: "Community-Shirt mit Front-Nick & Backprint.",
+        details: "Robustes, weiches LAN-Shirt.",
+        specs: {
+          modell: "z. B. Stanley/Stella Creator oder B&C #E190",
+          material: "100 % gekämmte, ringgesponnene Bio-Baumwolle",
+          gewicht: "180 g/m²",
+          passform: "Unisex, normaler Schnitt (Regular Fit)",
+          veredelung: "Front-Nickname auf der Brust + gemeinsamer Backprint"
+        },
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        image: ""
+      },
+      {
+        id: "zipper",
+        name: "Zipper",
+        price: 21.30,
+        short: "Zip-Hoodie für lange LAN-Nächte.",
+        details: "Bequemer Zip-Hoodie zum Überziehen.",
+        specs: {
+          modell: "z. B. Heavy Zip-Hoodie (Druckerei-Modell folgt)",
+          material: "80 % Baumwolle, 20 % Polyester (innen angeraut)",
+          gewicht: "280–320 g/m²",
+          passform: "Unisex, bequemer Schnitt mit Metall-Reißverschluss",
+          veredelung: "Front-Nickname auf der Brust + großer Backprint"
+        },
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        image: ""
+      },
+      {
+        id: "hoodie",
+        name: "Hoodie",
+        price: 15.52,
+        short: "Schwerer Kapuzenpullover im LAN-Look.",
+        details: "Warmer Hoodie mit doppellagiger Kapuze.",
+        specs: {
+          modell: "z. B. Heavyweight Hoodie (Druckerei-Modell folgt)",
+          material: "80 % Baumwolle, 20 % Polyester",
+          gewicht: "300–350 g/m²",
+          passform: "Unisex, lockerer Schnitt",
+          veredelung: "Front-Nickname auf der Brust + großer Backprint"
+        },
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        image: ""
+      },
+      {
+        id: "tasse",
+        name: "Tasse",
+        price: 16.00,
+        short: "Schwarze Keramiktasse mit Nickname.",
+        details: "Spülmaschinenfest, 330 ml.",
+        specs: {
+          modell: "Keramiktasse 330 ml, schwarz matt",
+          material: "Steingut / Keramik",
+          gewicht: "Fassungsvermögen ca. 330 ml",
+          passform: "Standard-Henkelbecher (Höhe ca. 95 mm)",
+          veredelung: "LAN-Motiv + persönlicher Nickname (zählt nicht für Backprint)"
+        },
+        sizes: [],
+        image: ""
+      }
+    ];
+
+    let lanProjects = [
+      {
+        id: "efl-4",
+        imageFolder: "efl-4",
+        name: "Escape From Lan 4",
+        requiredRole: "Escape From Lan 4",
+        phase: "Bestellphase",
+        schedule: "LAN: Herbst 2026 · Bestellschluss folgt",
+        description: "Exklusiver Event-Merch für Teilnehmer mit Discord-Rolle.",
+        offeredProductIds: ["tshirt", "zipper", "hoodie", "tasse"],
+        productOverrides: {}
+      },
+      {
+        id: "streamerlan-2027",
+        imageFolder: "streamerlan-2027",
+        name: "Streamerlan2027",
+        requiredRole: "Streamerlan2027",
+        phase: "Bestellphase",
+        schedule: "LAN: 2027 · Sammelbestellung offen",
+        description: "Event-Merch zur Streamerlan 2027.",
+        offeredProductIds: ["tshirt", "tasse"],
+        productOverrides: {}
+      }
+    ];
+
+    let currentProject = null;
+    let adminSelectedProjectId = lanProjects[0].id;
+    let activeProduct = null;
+    let lockedConfigurator = false;
+    let selectedSize = "L";
+    let cart = [];
+    let newProjCheckedIds = null;
+    let rolePreviewActive = false;
+    let previewRoles = [...currentUser.roles];
+    let activeAdminSubtab = "projects";
+
+    const userPillBtn = document.getElementById("user-pill-btn");
+    const userDropdownEl = document.getElementById("user-dropdown");
+    const activeNickSelect = document.getElementById("active-nick-select");
+    const projectsGridEl = document.getElementById("projects-grid");
+    const gridEl = document.getElementById("product-grid");
+    const panelEl = document.getElementById("side-panel");
+    const cartCountEl = document.getElementById("cart-count");
+    const cartListEl = document.getElementById("cart-list");
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function escapeJsAttr(str) {
+      return escapeAttr(
+        String(str || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/'/g, "\\'")
+      );
+    }
+
+    async function callWorkerApi(path, method = "GET", bodyObj = null) {
+      if (!authToken) return null;
+      try {
+        const opts = {
+          method,
+          headers: {
+            "Authorization": `Bearer ${authToken}`
+          }
+        };
+        if (bodyObj !== null) {
+          opts.headers["Content-Type"] = "application/json";
+          opts.body = JSON.stringify(bodyObj);
+        }
+        const res = await fetch(`${DISCORD_WORKER_URL.replace(/\/+$/, "")}${path}`, opts);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function persistProjectsToCloud() {
+      await callWorkerApi("/api/projects", "POST", { projects: lanProjects });
+    }
+
+    async function persistBackprintToCloud(backprintName) {
+      const targetProjectId = (currentProject && currentProject.id) || (lanProjects[0] && lanProjects[0].id) || "efl-4";
+      await callWorkerApi("/api/backprint", "POST", {
+        projectId: targetProjectId,
+        backprintName
+      });
+    }
+
+    async function loadCloudState() {
+      const state = await callWorkerApi("/api/state", "GET");
+      if (!state) return;
+
+      if (Array.isArray(state.projects) && state.projects.length > 0) {
+        lanProjects = state.projects;
+        if (!lanProjects.some((p) => p.id === adminSelectedProjectId)) {
+          adminSelectedProjectId = lanProjects[0].id;
+        }
+      }
+
+      if (state.myBackprints && typeof state.myBackprints === "object") {
+        const firstBp = Object.values(state.myBackprints).find((v) => typeof v === "string" && v.trim());
+        if (firstBp) {
+          currentUser.backprintNickname = firstBp.trim();
+          currentUser.backprintLocked = true;
+        }
+      }
+
+      if (Array.isArray(state.myOrders)) {
+        orderHistory = state.myOrders;
+        renderHistory();
+      }
+
+      syncUserUI();
+      renderAdminArea();
+    }
+
+    function getEffectiveRoles() {
+      return rolePreviewActive ? previewRoles : currentUser.roles;
+    }
+
+    function isAdminUser() {
+      return Array.isArray(currentUser.roles) && currentUser.roles.includes(ADMIN_ROLE_NAME);
+    }
+
+    function hasProjectAccess(project) {
+      const effRoles = getEffectiveRoles();
+      return Array.isArray(effRoles) && effRoles.includes(project.requiredRole);
+    }
+
+    const PRODUCT_IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
+
+    function getProjectProductFolder(project) {
+      if (!project) return "./produkte/allgemein";
+      const folderName = (project.imageFolder || project.id || "allgemein").replace(/^\/+|\/+$/g, "");
+      return `./produkte/${folderName}`;
+    }
+
+    function getProductImageCandidates(project, product) {
+      const candidates = [];
+      if (product && product.image) {
+        candidates.push(product.image);
+      }
+      if (project && product) {
+        const folder = getProjectProductFolder(project);
+        const baseFileId = (product.baseFileId || product.id.replace(/-\d{4}$/, "")).trim();
+        for (const ext of PRODUCT_IMAGE_EXTENSIONS) {
+          candidates.push(`${folder}/${baseFileId}.${ext}`);
+          if (baseFileId !== product.id) {
+            candidates.push(`${folder}/${product.id}.${ext}`);
+          }
+        }
+      }
+      return Array.from(new Set(candidates));
+    }
+
+    function handleProductThumbError(imgEl) {
+      const listRaw = imgEl.dataset.candidates || "";
+      const candidates = listRaw ? listRaw.split("|") : [];
+      const nextIdx = Number(imgEl.dataset.candIdx || "0") + 1;
+      if (nextIdx < candidates.length) {
+        imgEl.dataset.candIdx = String(nextIdx);
+        imgEl.src = candidates[nextIdx];
+        return;
+      }
+      const thumbBox = imgEl.closest(".product-thumb");
+      if (thumbBox) {
+        const label = imgEl.dataset.fallbackLabel || "Bild-Platzhalter";
+        const hintPath = imgEl.dataset.hintPath || "";
+        thumbBox.innerHTML = `
+          <div style="text-align:center; padding:12px;">
+            <div>Bild-Platzhalter (${escapeHtml(label)})</div>
+            ${hintPath ? `<small style="display:block; margin-top:6px; font-size:0.7rem; opacity:0.75;">${escapeHtml(hintPath)}</small>` : ""}
+          </div>
+        `;
+      }
+    }
+
+    function getProjectProduct(project, baseProduct) {
+      const override = (project && project.productOverrides && project.productOverrides[baseProduct.id]) || {};
+      const resolvedImage = override.image !== undefined ? override.image : baseProduct.image;
+      return {
+        ...baseProduct,
+        image: resolvedImage,
+        price: override.price !== undefined ? Number(override.price) : baseProduct.price,
+        short: override.short !== undefined ? override.short : baseProduct.short,
+        details: override.details !== undefined ? override.details : baseProduct.details,
+        specs: {
+          ...baseProduct.specs,
+          modell: override.modell !== undefined ? override.modell : baseProduct.specs.modell,
+          material: override.material !== undefined ? override.material : baseProduct.specs.material,
+          gewicht: override.gewicht !== undefined ? override.gewicht : baseProduct.specs.gewicht,
+          passform: override.passform !== undefined ? override.passform : baseProduct.specs.passform,
+          veredelung: override.veredelung !== undefined ? override.veredelung : baseProduct.specs.veredelung
+        }
+      };
+    }
+
+    function getOfferedProductsForProject(project) {
+      if (!project) return [];
+      return products
+        .filter((p) => project.offeredProductIds.includes(p.id))
+        .map((p) => getProjectProduct(project, p));
+    }
+
+    function closeUserDropdown() {
+      if (!userDropdownEl || !userPillBtn) return;
+      userDropdownEl.classList.add("hide");
+      userPillBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function switchTab(target) {
+      if (target === "admin" && !isAdminUser()) {
+        alert("Für den Admin-Bereich wird die Admin-Rolle benötigt.");
+        return;
+      }
+
+      ["projects", "shop", "cart", "history", "admin"].forEach((tab) => {
+        const el = document.getElementById("tab-" + tab);
+        if (el) el.classList.toggle("hide", tab !== target);
+      });
+
+      const navBtn = document.querySelector(".center-nav-btn");
+      if (navBtn) {
+        if (target === "shop" && currentProject) {
+          navBtn.textContent = currentProject.name;
+        } else if (target === "admin") {
+          navBtn.textContent = "Admin-Bereich";
+        } else if (target === "cart") {
+          navBtn.textContent = "Warenkorb";
+        } else if (target === "history") {
+          navBtn.textContent = "Bestellhistorie";
+        } else {
+          navBtn.textContent = "LAN-Projekte";
+        }
+        navBtn.classList.toggle("active", target === "projects" || target === "shop");
+      }
+
+      const headerAdminBtn = document.getElementById("header-admin-badge");
+      if (headerAdminBtn) {
+        headerAdminBtn.classList.toggle("active", target === "admin");
+      }
+
+      const cartBtn = document.querySelector(".cart-nav-btn");
+      if (cartBtn) {
+        cartBtn.classList.toggle("active", target === "cart");
+      }
+
+      const archiveWin = document.getElementById("archive-glass-window");
+      if (archiveWin) {
+        archiveWin.classList.toggle("hide", target !== "projects");
+      }
+
+      if (target === "admin") {
+        renderAdminArea();
+      } else if (target === "history") {
+        renderHistory();
+      } else if (target === "cart") {
+        updateCart();
+      }
+    }
+
+    function syncUserUI() {
+      const avatarEl = document.getElementById("user-avatar");
+      const nameLabelEl = document.getElementById("user-name-label");
+      const dropdownNameEl = document.getElementById("dropdown-discord-name");
+      if (avatarEl) avatarEl.textContent = (currentUser.activeNickname || "?").charAt(0).toUpperCase() || "?";
+      if (nameLabelEl) nameLabelEl.textContent = currentUser.activeNickname || "Gast_01";
+      if (dropdownNameEl) dropdownNameEl.textContent = currentUser.discordName || "Gast_01";
+
+      const activeRolesDisplay = getEffectiveRoles();
+      const roleChipsEl = document.getElementById("user-role-chips");
+      if (roleChipsEl) {
+        roleChipsEl.innerHTML = activeRolesDisplay.length
+          ? activeRolesDisplay.map((r) => `<span class="role-chip ${r === ADMIN_ROLE_NAME ? "admin" : ""}">${escapeHtml(r)}</span>`).join("")
+          : `<span style="font-size:0.76rem; color:var(--muted);">Keine Rollen</span>`;
+      }
+
+      const adminAllowed = isAdminUser();
+      const openAdminBtn = document.getElementById("open-admin-btn");
+      if (openAdminBtn) openAdminBtn.classList.toggle("hide", !adminAllowed);
+
+      const headerAdminBtn = document.getElementById("header-admin-badge");
+      if (headerAdminBtn) headerAdminBtn.classList.toggle("hide", !adminAllowed);
+
+      const previewBanner = document.getElementById("role-preview-banner");
+      if (previewBanner) {
+        previewBanner.classList.toggle("hide", !rolePreviewActive);
+        if (rolePreviewActive) {
+          document.getElementById("role-preview-banner-text").textContent =
+            `Rollenvorschau aktiv: ${previewRoles.length ? previewRoles.join(", ") : "Keine Rollen (Gast-Ansicht)"}`;
+        }
+      }
+
+      if (activeNickSelect) {
+        activeNickSelect.innerHTML = currentUser.nicknames.map((nick) => `
+          <option value="${escapeAttr(nick)}" ${nick === currentUser.activeNickname ? "selected" : ""}>${escapeHtml(nick)}</option>
+        `).join("");
+      }
+
+      const editRow = document.getElementById("backprint-edit-row");
+      const lockedInfo = document.getElementById("backprint-locked-info");
+      const adminBpBox = document.getElementById("admin-backprint-override-box");
+      const adminBpInput = document.getElementById("admin-backprint-input");
+      const panelBpInput = document.getElementById("admin-panel-bp-input");
+      const panelBpStatus = document.getElementById("admin-panel-bp-status");
+
+      if (editRow && lockedInfo) {
+        if (currentUser.backprintLocked) {
+          editRow.classList.add("hide");
+          lockedInfo.classList.remove("hide");
+          lockedInfo.textContent = `Festgelegt: ${currentUser.backprintNickname} (nur durch Admin änderbar)`;
+        } else {
+          editRow.classList.remove("hide");
+          lockedInfo.classList.add("hide");
+        }
+      }
+
+      if (adminBpBox) {
+        adminBpBox.classList.toggle("hide", !adminAllowed);
+      }
+      if (adminBpInput && document.activeElement !== adminBpInput) {
+        adminBpInput.value = currentUser.backprintNickname || "";
+      }
+      if (panelBpInput && document.activeElement !== panelBpInput) {
+        panelBpInput.value = currentUser.backprintNickname || "";
+      }
+      if (panelBpStatus) {
+        const bpText = currentUser.backprintNickname ? currentUser.backprintNickname : "nicht festgelegt";
+        const lockText = currentUser.backprintLocked ? "gesperrt" : "offen";
+        panelBpStatus.textContent = `Aktueller Backprint: ${bpText} (${lockText})`;
+      }
+
+      const nickInput = document.getElementById("nick-input");
+      if (nickInput) nickInput.value = currentUser.activeNickname;
+
+      renderProjectsOverview();
+    }
+
+    function getProjectProgressInfo(phase) {
+      const totalSteps = PROJECT_PHASES.length;
+      const idx = Math.max(0, PROJECT_PHASES.indexOf(phase));
+      const percent = Math.round(((idx + 1) / totalSteps) * 100);
+
+      const palette = [
+        { bar: "linear-gradient(90deg, #6b7280, #9ca3af)", color: "#b8c0ce", glow: "rgba(156, 163, 175, 0.24)" },
+        { bar: "linear-gradient(90deg, #ff4d4d, #ff7b7b)", color: "#93c5fd", glow: "rgba(59, 130, 246, 0.36)" },
+        { bar: "linear-gradient(90deg, #c7c9d1, #e5e7eb)", color: "#e5e7eb", glow: "rgba(229, 231, 235, 0.28)" },
+        { bar: "linear-gradient(90deg, #e05252, #ff7b7b)", color: "#93c5fd", glow: "rgba(59, 130, 246, 0.34)" },
+        { bar: "linear-gradient(90deg, #9ca3af, #f3f4f6)", color: "#f3f4f6", glow: "rgba(243, 244, 246, 0.30)" },
+        { bar: "linear-gradient(90deg, #d1d5db, #ffffff)", color: "#ffffff", glow: "rgba(255, 255, 255, 0.32)" }
+      ];
+      const theme = palette[idx] || palette[0];
+
+      return {
+        stepIndex: idx,
+        totalSteps,
+        percent,
+        ...theme
+      };
+    }
+
+    function getGlitchTimingForIndex(index) {
+      const skewDelays = [-1.2, -5.4, -8.1, -2.7, -6.9, -4.1];
+      const slice1Delays = [-0.8, -4.3, -6.7, -2.1, -5.8, -3.4];
+      const slice2Delays = [-3.6, -1.7, -7.4, -5.2, -1.1, -8.5];
+
+      const skewDurations = [8.8, 10.6, 9.5, 11.4, 8.2, 10.1];
+      const slice1Durations = [7.6, 9.2, 8.4, 10.3, 7.1, 8.9];
+      const slice2Durations = [9.4, 11.2, 8.7, 10.8, 9.9, 11.8];
+
+      const i = Math.max(0, Number(index) || 0);
+      return {
+        skewDelay: `${skewDelays[i % skewDelays.length]}s`,
+        s1Delay: `${slice1Delays[i % slice1Delays.length]}s`,
+        s2Delay: `${slice2Delays[i % slice2Delays.length]}s`,
+        skewDur: `${skewDurations[i % skewDurations.length]}s`,
+        s1Dur: `${slice1Durations[i % slice1Durations.length]}s`,
+        s2Dur: `${slice2Durations[i % slice2Durations.length]}s`
+      };
+    }
+
+    function renderProjectsOverview() {
+      if (!projectsGridEl) return;
+      projectsGridEl.innerHTML = lanProjects.map((proj, projIndex) => {
+        const allowed = hasProjectAccess(proj);
+        const countProducts = proj.offeredProductIds.length;
+        const prog = getProjectProgressInfo(proj.phase);
+        const stepLabels = PROJECT_PHASES.map((ph, i) => {
+          const cls = i < prog.stepIndex ? "done" : (i === prog.stepIndex ? "current" : "");
+          return `<span class="${cls}" title="${escapeAttr(ph)}">${escapeHtml(ph)}</span>`;
+        }).join("");
+
+        return `
+          <article class="project-card ${allowed ? "unlocked" : "locked"}">
+            <div>
+              <div class="project-meta">
+                <span class="role-badge ${allowed ? "granted" : "denied"}">
+                  ${allowed
+                    ? (() => {
+                        const t = getGlitchTimingForIndex(projIndex);
+                        return `<span class="glitch-text-layer"
+                                      data-glitch-text="Zugriff freigeschaltet"
+                                      style="--glitch-delay-skew:${t.skewDelay};--glitch-delay-s1:${t.s1Delay};--glitch-delay-s2:${t.s2Delay};--glitch-dur-skew:${t.skewDur};--glitch-dur-s1:${t.s1Dur};--glitch-dur-s2:${t.s2Dur};">Zugriff freigeschaltet</span>`;
+                      })()
+                    : `Keine Rolle: ${escapeHtml(proj.requiredRole)}`}
+                </span>
+                <span style="color: ${prog.color}; font-weight: 700;">Phase: ${escapeHtml(proj.phase)}</span>
+              </div>
+              <h3>${escapeHtml(proj.name)}</h3>
+              <p>${escapeHtml(proj.description)}</p>
+              <div class="project-dates">
+                ${escapeHtml(proj.schedule)} · ${countProducts} Produkt${countProducts === 1 ? "" : "e"} aktiv · Rolle: <strong>${escapeHtml(proj.requiredRole)}</strong>
+              </div>
+
+              <div class="project-progress-wrap" aria-label="Projektfortschritt: ${prog.percent} %">
+                <div class="project-progress-header">
+                  <span class="project-progress-label">
+                    Fortschritt · Schritt ${prog.stepIndex + 1} von ${prog.totalSteps} (${escapeHtml(proj.phase)})
+                  </span>
+                  <span class="project-progress-percent" style="color: ${prog.color};">${prog.percent} %</span>
+                </div>
+                <div class="project-progress-track">
+                  <div class="project-progress-fill"
+                       style="width: ${prog.percent}%; background: ${prog.bar}; box-shadow: 0 0 12px ${prog.glow};"></div>
+                </div>
+                <div class="project-progress-steps">${stepLabels}</div>
+              </div>
+            </div>
+            <button type="button"
+                    class="btn-project-open"
+                    ${allowed ? `onclick="openProjectShop('${escapeJsAttr(proj.id)}')"` : "disabled"}>
+              ${allowed ? "Bestellfenster öffnen →" : "Kein Zugriff (Rolle fehlt)"}
+            </button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openProjectShop(projectId) {
+      const proj = lanProjects.find((p) => p.id === projectId);
+      if (!proj) return;
+
+      if (!hasProjectAccess(proj)) {
+        alert(`Du besitzt nicht die erforderliche Discord-Rolle „${proj.requiredRole}“ für dieses Projekt.`);
+        return;
+      }
+
+      currentProject = proj;
+      activeProduct = null;
+      lockedConfigurator = false;
+
+      document.getElementById("project-title").textContent = proj.name;
+      document.getElementById("project-subtitle").textContent = `${proj.schedule} · Artikel wählen und Nickname festlegen.`;
+      document.getElementById("project-phase-tag").textContent = `Phase: ${proj.phase}`;
+
+      renderProducts();
+      renderDefaultPanel();
+      switchTab("shop");
+    }
+
+    function showLoginError(msg) {
+      const errEl = document.getElementById("cp-auth-error-msg");
+      if (!errEl) return;
+      if (msg) {
+        errEl.textContent = msg;
+        errEl.classList.remove("hide");
+      } else {
+        errEl.textContent = "";
+        errEl.classList.add("hide");
+      }
+    }
+
+    function openDiscordLoginModal(prefillName = "", errorMsg = "") {
+      const backdrop = document.getElementById("cp-login-backdrop");
+      const handleInput = document.getElementById("cp-discord-handle-input");
+      const progressBox = document.getElementById("cp-auth-progress");
+      const loginBtn = document.getElementById("cp-discord-login-btn");
+
+      if (handleInput) {
+        handleInput.value = prefillName || currentUser.discordName || "Gast_01";
+      }
+      if (progressBox) progressBox.classList.add("hide");
+      if (loginBtn) loginBtn.disabled = false;
+      showLoginError(errorMsg);
+      if (backdrop) backdrop.classList.remove("hide");
+    }
+
+    function decodeJwtPayload(token) {
+      try {
+        const parts = String(token || "").split(".");
+        if (parts.length < 2) return null;
+        const b64 = parts[0].replace(/-/g, "+").replace(/_/g, "/");
+        const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+        return JSON.parse(decodeURIComponent(escape(atob(padded))));
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function buildTokenFromUserData(data) {
+      try {
+        return btoa(unescape(encodeURIComponent(JSON.stringify({
+          id: data.discordId || data.id || data.discordName || "Discord_User",
+          username: data.discordName || data.username || "Discord_User",
+          roles: Array.isArray(data.roles) ? data.roles : []
+        }))));
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function applyAuthenticatedUser(payload, bearerToken = "") {
+      const cleanName = String(payload.discordName || payload.username || "Discord_User").trim() || "Discord_User";
+      const realRoles = Array.isArray(payload.roles) ? payload.roles : [];
+
+      const resolvedToken = bearerToken || buildTokenFromUserData(payload);
+      if (resolvedToken) {
+        authToken = resolvedToken;
+        try { sessionStorage.setItem(AUTH_TOKEN_STORAGE_KEY, resolvedToken); } catch (_) {}
+      }
+
+      currentUser.discordName = cleanName;
+      if (!currentUser.nicknames.includes(cleanName)) {
+        currentUser.nicknames.unshift(cleanName);
+      }
+      currentUser.activeNickname = cleanName;
+      currentUser.roles = realRoles;
+      rolePreviewActive = false;
+      previewRoles = [...realRoles];
+
+      syncUserUI();
+      renderAdminArea();
+
+      const backdrop = document.getElementById("cp-login-backdrop");
+      const progressBox = document.getElementById("cp-auth-progress");
+      const bar = document.getElementById("cp-auth-progress-bar");
+      const loginBtn = document.getElementById("cp-discord-login-btn");
+
+      if (backdrop) backdrop.classList.add("hide");
+      if (progressBox) progressBox.classList.add("hide");
+      if (bar) bar.style.width = "0%";
+      if (loginBtn) loginBtn.disabled = false;
+
+      if (authToken) {
+        loadCloudState();
+      }
+    }
+
+    function startRealDiscordLogin() {
+      const loginBtn = document.getElementById("cp-discord-login-btn");
+      const progressBox = document.getElementById("cp-auth-progress");
+      const statusText = document.getElementById("cp-auth-status-text");
+      const bar = document.getElementById("cp-auth-progress-bar");
+
+      showLoginError("");
+      if (loginBtn) loginBtn.disabled = true;
+      if (progressBox) progressBox.classList.remove("hide");
+      if (bar) bar.style.width = "55%";
+      if (statusText) statusText.textContent = "Leite zu Discord weiter...";
+
+      const cleanPageUrl = window.location.origin && window.location.protocol !== "file:"
+        ? (window.location.origin + window.location.pathname)
+        : window.location.href.split("#")[0];
+
+      const workerBase = DISCORD_WORKER_URL.replace(/\/+$/, "");
+      window.location.href = `${workerBase}/login?return_to=${encodeURIComponent(cleanPageUrl)}`;
+    }
+
+    function completeDiscordLogin() {
+      const handleInput = document.getElementById("cp-discord-handle-input");
+      const typedName = handleInput && handleInput.value.trim() ? handleInput.value.trim() : "";
+      const chosenName = typedName || currentUser.discordName || "Gast_01";
+      const selectedRoles = Array.from(document.querySelectorAll("#cp-role-selector .cp-role-chip.selected"))
+        .map((el) => el.dataset.role);
+
+      showLoginError("");
+      applyAuthenticatedUser({
+        discordName: chosenName,
+        roles: selectedRoles
+      });
+    }
+
+    function consumeDiscordCallbackFromUrl() {
+      const hash = window.location.hash || "";
+
+      if (hash.startsWith("#token=")) {
+        const rawToken = decodeURIComponent(hash.slice("#token=".length));
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        const decoded = decodeJwtPayload(rawToken);
+        if (decoded && (decoded.username || decoded.id)) {
+          const sessionObj = {
+            authenticated: true,
+            discordName: decoded.username || "Discord_User",
+            roles: Array.isArray(decoded.roles) ? decoded.roles : []
+          };
+          try {
+            sessionStorage.setItem(DISCORD_SESSION_STORAGE_KEY, JSON.stringify(sessionObj));
+          } catch (_) {}
+          applyAuthenticatedUser(sessionObj, rawToken);
+          return true;
+        }
+      }
+
+      if (!hash.startsWith("#discord_auth=")) return false;
+
+      const encoded = hash.slice("#discord_auth=".length);
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(encoded))));
+        const data = JSON.parse(jsonStr);
+
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+
+        if (data && data.authenticated) {
+          try {
+            sessionStorage.setItem(DISCORD_SESSION_STORAGE_KEY, JSON.stringify(data));
+          } catch (_) {}
+
+          if (data.onServer === false) {
+            openDiscordLoginModal(
+              data.discordName || "",
+              "Dein Discord-Account wurde nicht auf dem Server gefunden. Bitte zuerst dem Discord-Server beitreten."
+            );
+            return true;
+          }
+
+          applyAuthenticatedUser(data, data.token || buildTokenFromUserData(data));
+          return true;
+        }
+      } catch (err) {
+        console.error("Discord-Callback konnte nicht gelesen werden:", err);
+      }
+
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      return false;
+    }
+
+    function restoreDiscordSessionIfPresent() {
+      if (consumeDiscordCallbackFromUrl()) return;
+
+      try {
+        const savedToken = sessionStorage.getItem(AUTH_TOKEN_STORAGE_KEY) || "";
+        const savedRaw = sessionStorage.getItem(DISCORD_SESSION_STORAGE_KEY);
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw);
+          if (saved && saved.authenticated && saved.onServer !== false) {
+            applyAuthenticatedUser(saved, savedToken || buildTokenFromUserData(saved));
+            return;
+          }
+        }
+      } catch (_) {}
+
+      openDiscordLoginModal(currentUser.discordName || "");
+    }
+
+    userPillBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = !userDropdownEl.classList.contains("hide");
+      userDropdownEl.classList.toggle("hide", isOpen);
+      userPillBtn.setAttribute("aria-expanded", String(!isOpen));
+    });
+
+    userDropdownEl.addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("click", closeUserDropdown);
+
+    activeNickSelect.addEventListener("change", (e) => {
+      currentUser.activeNickname = e.target.value;
+      syncUserUI();
+    });
+
+    document.getElementById("save-nick-btn").addEventListener("click", () => {
+      const input = document.getElementById("new-nick-input");
+      const val = input.value.trim();
+      if (!val) return;
+      if (!currentUser.nicknames.includes(val)) {
+        currentUser.nicknames.push(val);
+      }
+      currentUser.activeNickname = val;
+      input.value = "";
+      syncUserUI();
+    });
+
+    function openBackprintLockedPopup(name) {
+      const popup = document.getElementById("bp-lock-popup");
+      const displayEl = document.getElementById("bp-popup-name-display");
+      if (displayEl) displayEl.textContent = name || currentUser.backprintNickname || "-";
+      if (popup) popup.classList.remove("hide");
+    }
+
+    function closeBackprintLockedPopup() {
+      const popup = document.getElementById("bp-lock-popup");
+      if (popup) popup.classList.add("hide");
+    }
+
+    function applyAdminBackprintChange(newName, keepLocked = true) {
+      const cleaned = String(newName || "").trim();
+      if (!cleaned) {
+        alert("Bitte gib einen gültigen Backprint-Namen ein.");
+        return;
+      }
+      currentUser.backprintNickname = cleaned;
+      currentUser.backprintLocked = Boolean(keepLocked);
+      syncUserUI();
+      renderAdminArea();
+      persistBackprintToCloud(cleaned);
+    }
+
+    document.getElementById("bp-popup-ok-btn").addEventListener("click", closeBackprintLockedPopup);
+    document.getElementById("bp-lock-popup").addEventListener("click", (e) => {
+      if (e.target && e.target.id === "bp-lock-popup") closeBackprintLockedPopup();
+    });
+
+    document.getElementById("lock-backprint-btn").addEventListener("click", () => {
+      const val = document.getElementById("backprint-input").value.trim();
+      if (!val) {
+        alert("Bitte gib zuerst deinen Backprint-Nickname ein.");
+        return;
+      }
+      currentUser.backprintNickname = val;
+      currentUser.backprintLocked = true;
+      syncUserUI();
+      openBackprintLockedPopup(val);
+      persistBackprintToCloud(val);
+    });
+
+    document.getElementById("admin-save-backprint-btn").addEventListener("click", () => {
+      if (!isAdminUser()) return;
+      applyAdminBackprintChange(document.getElementById("admin-backprint-input").value, true);
+    });
+
+    document.getElementById("admin-unlock-backprint-btn").addEventListener("click", () => {
+      if (!isAdminUser()) return;
+      currentUser.backprintLocked = false;
+      syncUserUI();
+      renderAdminArea();
+    });
+
+    document.getElementById("admin-panel-bp-save-btn").addEventListener("click", () => {
+      if (!isAdminUser()) return;
+      applyAdminBackprintChange(document.getElementById("admin-panel-bp-input").value, true);
+    });
+
+    document.getElementById("admin-panel-bp-unlock-btn").addEventListener("click", () => {
+      if (!isAdminUser()) return;
+      currentUser.backprintLocked = false;
+      syncUserUI();
+      renderAdminArea();
+    });
+
+    document.getElementById("default-shirt-size").addEventListener("change", (e) => {
+      currentUser.defaultShirtSize = e.target.value;
+    });
+
+    document.getElementById("default-hoodie-size").addEventListener("change", (e) => {
+      currentUser.defaultHoodieSize = e.target.value;
+    });
+
+    document.getElementById("open-admin-btn").addEventListener("click", () => {
+      switchTab("admin");
+      closeUserDropdown();
+    });
+
+    document.getElementById("open-history-btn").addEventListener("click", () => {
+      switchTab("history");
+      closeUserDropdown();
+    });
+
+    document.querySelectorAll("#cp-role-selector .cp-role-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chip.classList.toggle("selected");
+      });
+    });
+
+    document.getElementById("cp-discord-login-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      startRealDiscordLogin();
+    });
+
+    document.getElementById("cp-test-login-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      completeDiscordLogin();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      closeUserDropdown();
+      authToken = "";
+      try {
+        sessionStorage.removeItem(DISCORD_SESSION_STORAGE_KEY);
+        sessionStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      } catch (_) {}
+      openDiscordLoginModal(currentUser.discordName);
+    });
+
+    document.getElementById("back-to-projects-btn").addEventListener("click", () => {
+      switchTab("projects");
+    });
+
+    function renderProducts() {
+      const offered = getOfferedProductsForProject(currentProject);
+      if (!offered.length) {
+        gridEl.innerHTML = `<p style="color: var(--muted);">Für dieses Projekt sind aktuell keine Produkte freigeschaltet.</p>`;
+        return;
+      }
+
+      gridEl.innerHTML = offered.map((p) => {
+        const candidates = getProductImageCandidates(currentProject, p);
+        const firstSrc = candidates[0] || "";
+        const hintPath = `${getProjectProductFolder(currentProject)}/${(p.baseFileId || p.id.replace(/-\d{4}$/, ""))}.png`;
+        return `
+          <button type="button" class="product-card ${activeProduct && activeProduct.id === p.id ? "selected" : ""}"
+                  onmouseenter="previewProduct('${escapeJsAttr(p.id)}')"
+                  onclick="openConfigurator('${escapeJsAttr(p.id)}')">
+            <div class="product-thumb">
+              ${firstSrc
+                ? `<img src="${escapeAttr(firstSrc)}"
+                        alt="${escapeAttr(p.name)}"
+                        data-candidates="${escapeAttr(candidates.join("|"))}"
+                        data-cand-idx="0"
+                        data-fallback-label="${escapeAttr(p.name)}"
+                        data-hint-path="${escapeAttr(hintPath)}"
+                        onerror="handleProductThumbError(this)">`
+                : `Bild-Platzhalter (${escapeHtml(p.name)})`}
+            </div>
+            <h3>${escapeHtml(p.name)}</h3>
+            <p>${escapeHtml(p.short)}</p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function previewProduct(id) {
+      if (lockedConfigurator) return;
+      const offered = getOfferedProductsForProject(currentProject);
+      const p = offered.find((item) => item.id === id);
+      if (!p) return;
+      const s = p.specs;
+
+      panelEl.innerHTML = `
+        <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); font-weight:700; margin-bottom:6px;">
+          Produktdetails
+        </div>
+        <h2>${escapeHtml(p.name)}</h2>
+        <p>${escapeHtml(p.details)}</p>
+
+        <div style="margin-top:16px; border-top:1px solid rgba(255,255,255,0.1); padding-top:14px; display:grid; gap:10px; font-size:0.88rem;">
+          <div>
+            <span style="color:var(--muted); display:block; font-size:0.75rem; text-transform:uppercase;">Modell</span>
+            <strong>${escapeHtml(s.modell)}</strong>
+          </div>
+          <div>
+            <span style="color:var(--muted); display:block; font-size:0.75rem; text-transform:uppercase;">Material / Stoff</span>
+            <strong>${escapeHtml(s.material)}</strong>
+          </div>
+          <div>
+            <span style="color:var(--muted); display:block; font-size:0.75rem; text-transform:uppercase;">Stoffgewicht / Maße</span>
+            <strong>${escapeHtml(s.gewicht)}</strong>
+          </div>
+          <div>
+            <span style="color:var(--muted); display:block; font-size:0.75rem; text-transform:uppercase;">Passform</span>
+            <strong>${escapeHtml(s.passform)}</strong>
+          </div>
+          <div>
+            <span style="color:var(--muted); display:block; font-size:0.75rem; text-transform:uppercase;">Druck / Veredelung</span>
+            <strong>${escapeHtml(s.veredelung)}</strong>
+          </div>
+        </div>
+
+        <p style="font-size:0.83rem; color: var(--accent); margin-top:16px;">
+          Anklicken für Größe &amp; Nickname.
+        </p>
+      `;
+    }
+
+    gridEl.addEventListener("mouseleave", () => {
+      if (!lockedConfigurator) renderDefaultPanel();
+    });
+
+    function renderDefaultPanel() {
+      panelEl.innerHTML = `
+        <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); font-weight:700; margin-bottom:6px;">
+          Partner &amp; Ablauf
+        </div>
+        <h2>Unsere Druckerei</h2>
+        <p>
+          Alle Artikel für <strong>${escapeHtml(currentProject ? currentProject.name : "dieses Projekt")}</strong> werden gesammelt über unsere Partner-Druckerei produziert.
+        </p>
+        <p>
+          <strong>Ablauf:</strong> Produkte &amp; Nicknames sammeln → Druckerei-Angebot einholen → Gesamtpreis bestätigen.
+        </p>
+        <p style="font-size:0.85rem; color:var(--muted); margin-top:14px;">
+          Produkt links anklicken zum Konfigurieren.
+        </p>
+      `;
+    }
+
+    function openConfigurator(id) {
+      if (!currentProject || !hasProjectAccess(currentProject)) {
+        alert("Kein Zugriff auf dieses LAN-Projekt.");
+        return;
+      }
+
+      if (lockedConfigurator && activeProduct && activeProduct.id === id) {
+        closeConfigurator();
+        return;
+      }
+
+      const offered = getOfferedProductsForProject(currentProject);
+      activeProduct = offered.find((item) => item.id === id);
+      if (!activeProduct) return;
+      lockedConfigurator = true;
+
+      if (!activeProduct.sizes.length) {
+        selectedSize = "";
+      } else if (activeProduct.id === "tshirt") {
+        selectedSize = currentUser.defaultShirtSize;
+      } else {
+        selectedSize = currentUser.defaultHoodieSize;
+      }
+
+      renderProducts();
+      renderConfigurator();
+    }
+
+    function closeConfigurator() {
+      activeProduct = null;
+      lockedConfigurator = false;
+      renderProducts();
+      renderDefaultPanel();
+    }
+
+    function setSize(size) {
+      selectedSize = size;
+      renderConfigurator();
+    }
+
+    function renderConfigurator() {
+      const p = activeProduct;
+      panelEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <span style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); font-weight:700;">
+            Konfigurator · ${escapeHtml(currentProject.name)}
+          </span>
+          <button type="button" onclick="closeConfigurator()"
+                  style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); color:var(--muted); padding:5px 10px; border-radius:8px; font-size:0.8rem; cursor:pointer;">
+            Schließen ✕
+          </button>
+        </div>
+
+        <h2>${escapeHtml(p.name)} konfigurieren</h2>
+        <p>${escapeHtml(p.details)}</p>
+
+        ${p.sizes.length ? `
+          <div class="field">
+            <label>Größe</label>
+            <div class="sizes">
+              ${p.sizes.map((s) => `
+                <button type="button" class="${s === selectedSize ? "active" : ""}" onclick="setSize('${escapeJsAttr(s)}')">${escapeHtml(s)}</button>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="field">
+          <label>Nickname auf Artikel</label>
+          <input type="text" id="nick-input" value="${escapeAttr(currentUser.activeNickname)}" placeholder="Dein Nickname..." />
+        </div>
+
+        <div class="field">
+          <label>Menge</label>
+          <input type="number" id="qty-input" value="1" min="1" max="20" />
+        </div>
+
+        <button type="button" class="btn-primary" onclick="addToCart()">In den Warenkorb legen</button>
+        <button type="button" class="btn-ghost" onclick="closeConfigurator()">Abbrechen</button>
+      `;
+    }
+
+    function addToCart() {
+      if (!currentProject || !hasProjectAccess(currentProject)) {
+        alert("Du hast keine Berechtigung für dieses LAN-Projekt.");
+        return;
+      }
+
+      const nick = document.getElementById("nick-input").value.trim();
+      const qty = Math.max(1, Number(document.getElementById("qty-input").value) || 1);
+
+      if (!nick) {
+        alert("Bitte gib einen Nickname ein.");
+        return;
+      }
+
+      cart.push({
+        projectId: currentProject.id,
+        projectName: currentProject.name,
+        product: activeProduct.name,
+        price: Number(activeProduct.price || 0),
+        size: selectedSize,
+        nick,
+        qty
+      });
+
+      updateCart();
+      closeConfigurator();
+    }
+
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    function updateCart() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      cartCountEl.textContent = totalItems;
+
+      if (cart.length === 0) {
+        cartListEl.innerHTML = `<p style="color: var(--muted);">Dein Warenkorb ist noch leer.</p>`;
+        return;
+      }
+
+      const totalEstimate = cart.reduce((sum, item) => sum + (Number(item.price || 0) * item.qty), 0);
+      const bpDisplay = currentUser.backprintNickname || currentUser.activeNickname || "-";
+
+      cartListEl.innerHTML =
+        cart.map((item, idx) => `
+          <div class="cart-row">
+            <div>
+              <strong>${item.qty}× ${escapeHtml(item.product)}</strong>
+              <span style="color: var(--accent); font-size: 0.85rem;"> · ${escapeHtml(item.projectName)}</span>
+              ${item.size ? ` · Größe <strong>${escapeHtml(item.size)}</strong>` : ""}<br />
+              <small style="color: var(--muted);">Nickname: ${escapeHtml(item.nick)}</small>
+            </div>
+            <button type="button" class="btn-ghost" style="width:auto; margin:0;" onclick="removeCartItem(${idx})">Entfernen</button>
+          </div>
+        `).join("") +
+        `
+          <div style="margin-top: 18px; padding: 16px; border-radius: 12px; background: rgba(19, 25, 38, 0.55); border: 1px solid rgba(240, 244, 250, 0.14);">
+            <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px;">
+              <span>Artikel gesamt: <strong>${totalItems}</strong></span>
+              <span>Backprint-Nick: <strong>${escapeHtml(bpDisplay)}</strong></span>
+              <span>Richtwert Rohware: <strong>${totalEstimate.toFixed(2).replace(".", ",")} €</strong></span>
+            </div>
+            <button type="button" class="btn-primary" id="submit-order-btn" onclick="submitCartOrder()" ${isSubmittingOrder ? "disabled" : ""}>
+              ${isSubmittingOrder ? "Sende Bestellung..." : "Verbindlich bestellen & in Tabelle eintragen"}
+            </button>
+          </div>
+        `;
+    }
+
+    async function submitCartOrder() {
+      if (!cart.length || isSubmittingOrder) return;
+      isSubmittingOrder = true;
+      updateCart();
+
+      const bpName = (currentUser.backprintNickname || currentUser.activeNickname || "-").trim();
+
+      const groupedByProject = new Map();
+      for (const item of cart) {
+        const key = item.projectId || "efl-4";
+        if (!groupedByProject.has(key)) {
+          groupedByProject.set(key, {
+            projectId: key,
+            projectName: item.projectName || key,
+            items: []
+          });
+        }
+        groupedByProject.get(key).items.push({
+          name: item.product,
+          size: item.size || "-",
+          qty: item.qty,
+          nick: item.nick,
+          price: Number(item.price || 0)
+        });
+      }
+
+      const createdOrders = [];
+      for (const group of groupedByProject.values()) {
+        const payload = {
+          projectId: group.projectId,
+          projectName: group.projectName,
+          backprintName: bpName,
+          items: group.items
+        };
+
+        const apiResult = await callWorkerApi("/api/orders", "POST", payload);
+        if (apiResult && apiResult.order) {
+          createdOrders.push(apiResult.order);
+        } else {
+          createdOrders.push({
+            orderId: `ORD-${Date.now().toString(36).toUpperCase()}`,
+            createdAt: new Date().toISOString(),
+            username: currentUser.activeNickname,
+            projectId: group.projectId,
+            projectName: group.projectName,
+            backprintName: bpName,
+            items: group.items
+          });
+        }
+      }
+
+      orderHistory = [...createdOrders, ...orderHistory];
+      cart = [];
+      isSubmittingOrder = false;
+      updateCart();
+      renderHistory();
+      switchTab("history");
+      alert("Bestellung erfasst! Deine Positionen wurden in der Historie abgelegt und an die Tabelle übermittelt.");
+    }
+
+    function renderHistory() {
+      const histEl = document.getElementById("history-list");
+      if (!histEl) return;
+
+      if (!orderHistory.length) {
+        histEl.innerHTML = `<p style="color: var(--muted);">Noch keine abgeschlossenen Bestellungen vorhanden.</p>`;
+        return;
+      }
+
+      histEl.innerHTML = orderHistory.map((ord) => {
+        const dateStr = ord.createdAt
+          ? new Date(ord.createdAt).toLocaleString("de-DE")
+          : "";
+        const itemsText = (ord.items || [])
+          .map((it) => `${it.qty}× ${escapeHtml(it.name || it.product || "")}${it.size && it.size !== "-" ? ` (${escapeHtml(it.size)})` : ""}${it.nick ? ` · Nick: ${escapeHtml(it.nick)}` : ""}`)
+          .join(", ");
+
+        return `
+          <div class="history-card">
+            <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+              <strong>${escapeHtml(ord.projectName || ord.projectId || "LAN-Projekt")}</strong>
+              <span style="font-family: ui-monospace, monospace; font-size:0.78rem; color:#93c5fd;">
+                ${escapeHtml(ord.orderId || "")}${dateStr ? ` · ${escapeHtml(dateStr)}` : ""}
+              </span>
+            </div>
+            <div style="font-size:0.9rem; margin-bottom:4px;">${itemsText}</div>
+            <small style="color: var(--muted);">Backprint-Nick: ${escapeHtml(ord.backprintName || "-")}</small>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function createCustomCatalogProduct({ name, shortText, detailsText, materialText, hasSizes }) {
+      const cleanName = String(name || "").trim();
+      if (!cleanName) return null;
+
+      const baseSlug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "produkt";
+      const newId = baseSlug + "-" + Date.now().toString().slice(-4);
+      products.push({
+        id: newId,
+        baseFileId: baseSlug,
+        name: cleanName,
+        price: 12.00,
+        short: (shortText || "").trim() || `Individueller LAN-Artikel (${cleanName}).`,
+        details: (detailsText || "").trim() || `Selbstdefinierter Artikel für diese LAN-Kampagne: ${cleanName}.`,
+        specs: {
+          modell: "Wird von der Druckerei ergänzt",
+          material: (materialText || "").trim() || "Wird von der Druckerei ergänzt",
+          gewicht: "Angabe folgt",
+          passform: hasSizes ? "Unisex" : "Einheitsgröße / Standard",
+          veredelung: "LAN-Branding + Nickname"
+        },
+        sizes: hasSizes ? ["S", "M", "L", "XL", "XXL"] : [],
+        image: ""
+      });
+
+      return newId;
+    }
+
+    function renderNewProjectProductChecklist() {
+      const container = document.getElementById("new-proj-products");
+      const existingCbs = Array.from(container.querySelectorAll(".new-proj-prod-cb"));
+      if (existingCbs.length) {
+        newProjCheckedIds = existingCbs.filter((cb) => cb.checked).map((cb) => cb.value);
+      } else if (!newProjCheckedIds) {
+        newProjCheckedIds = products.map((p) => p.id);
+      }
+
+      container.innerHTML = products.map((p) => {
+        const isChecked = newProjCheckedIds.includes(p.id);
+        return `
+          <div class="check-row">
+            <label>
+              <input type="checkbox" class="new-proj-prod-cb" value="${escapeAttr(p.id)}" ${isChecked ? "checked" : ""} />
+              <span>${escapeHtml(p.name)}</span>
+            </label>
+            <span style="color: var(--muted); font-size: 0.78rem;">${p.sizes.length ? "Größen + Nick" : "Nick only"}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("inline-add-prod-btn").addEventListener("click", () => {
+      const nameInput = document.getElementById("inline-custom-prod-name");
+      const modeSelect = document.getElementById("inline-custom-prod-mode");
+      const name = nameInput.value.trim();
+      if (!name) {
+        alert("Bitte gib zuerst einen Produktnamen für das neue Produkt ein.");
+        nameInput.focus();
+        return;
+      }
+
+      const existingCbs = Array.from(document.querySelectorAll(".new-proj-prod-cb"));
+      newProjCheckedIds = existingCbs.filter((cb) => cb.checked).map((cb) => cb.value);
+
+      const newId = createCustomCatalogProduct({
+        name,
+        hasSizes: modeSelect.value === "sizes"
+      });
+      if (!newId) return;
+
+      newProjCheckedIds.push(newId);
+      nameInput.value = "";
+      renderNewProjectProductChecklist();
+      renderAdminArea();
+    });
+
+    document.getElementById("inline-custom-prod-name").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("inline-add-prod-btn").click();
+      }
+    });
+
+    function switchAdminSubtab(subtab) {
+      activeAdminSubtab = subtab;
+      document.querySelectorAll(".admin-subtab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.adminSubtab === subtab);
+      });
+      ["projects", "create", "products", "preview"].forEach((key) => {
+        const el = document.getElementById("admin-subtab-" + key);
+        if (el) el.classList.toggle("hide", key !== subtab);
+      });
+      if (subtab === "products") {
+        renderAdminProductsEditor();
+      } else if (subtab === "preview") {
+        renderAdminRolePreview();
+      }
+    }
+
+    document.querySelectorAll(".admin-subtab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchAdminSubtab(btn.dataset.adminSubtab));
+    });
+
+    document.getElementById("header-admin-badge").addEventListener("click", () => {
+      switchTab("admin");
+    });
+
+    document.getElementById("reset-role-preview-btn").addEventListener("click", () => {
+      rolePreviewActive = false;
+      previewRoles = [...currentUser.roles];
+      syncUserUI();
+      if (activeAdminSubtab === "preview") renderAdminRolePreview();
+    });
+
+    function getKnownRoleCandidates() {
+      const set = new Set([
+        ...currentUser.roles,
+        ...lanProjects.map((p) => p.requiredRole).filter(Boolean)
+      ]);
+      return Array.from(set);
+    }
+
+    function renderAdminRolePreview() {
+      const panel = document.getElementById("admin-role-preview-panel");
+      if (!panel) return;
+      const candidates = getKnownRoleCandidates();
+
+      panel.innerHTML = `
+        <div class="preview-banner">
+          <span>
+            Status: <strong>${rolePreviewActive ? "Vorschau aktiv" : "Normale Admin-Ansicht"}</strong>
+          </span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-mini" onclick="startRolePreviewMode()">Vorschau aktivieren</button>
+            <button type="button" class="btn-ghost" style="width:auto; margin:0;" onclick="applyRolePreset('guest')">Gast (0 Rollen)</button>
+            <button type="button" class="btn-ghost" style="width:auto; margin:0;" onclick="applyRolePreset('admin')">Admin (Alle)</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:0;">
+          <label>Simulierte Discord-Rollen umschalten</label>
+          <div class="role-preview-grid">
+            ${candidates.map((role) => {
+              const active = previewRoles.includes(role);
+              return `
+                <button type="button" class="role-toggle-pill ${active ? "active" : ""}" onclick="togglePreviewRole('${escapeJsAttr(role)}')">
+                  <span>${active ? "✓" : "+"}</span>
+                  <span>${escapeHtml(role)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="openProjectsWithPreview()">
+          Projektübersicht mit dieser Rollenvorschau ansehen →
+        </button>
+      `;
+    }
+
+    function startRolePreviewMode() {
+      if (!rolePreviewActive) {
+        rolePreviewActive = true;
+        previewRoles = [...currentUser.roles];
+      }
+      syncUserUI();
+      renderAdminRolePreview();
+    }
+
+    function togglePreviewRole(role) {
+      rolePreviewActive = true;
+      if (previewRoles.includes(role)) {
+        previewRoles = previewRoles.filter((r) => r !== role);
+      } else {
+        previewRoles.push(role);
+      }
+      syncUserUI();
+      renderAdminRolePreview();
+    }
+
+    function applyRolePreset(mode) {
+      rolePreviewActive = true;
+      if (mode === "guest") {
+        previewRoles = [];
+      } else if (mode === "admin") {
+        previewRoles = [...currentUser.roles];
+      }
+      syncUserUI();
+      renderAdminRolePreview();
+    }
+
+    function openProjectsWithPreview() {
+      rolePreviewActive = true;
+      syncUserUI();
+      switchTab("projects");
+    }
+
+    function renderAdminArea() {
+      if (!isAdminUser()) return;
+      if (!lanProjects.some((p) => p.id === adminSelectedProjectId) && lanProjects.length) {
+        adminSelectedProjectId = lanProjects[0].id;
+      }
+
+      const listEl = document.getElementById("admin-projects-list");
+      listEl.innerHTML = lanProjects.length ? lanProjects.map((proj) => {
+        return `
+          <div class="admin-project-item">
+            <div class="admin-project-top">
+              <div>
+                <strong>${escapeHtml(proj.name)}</strong><br />
+                <small style="color: var(--muted);">Rolle: ${escapeHtml(proj.requiredRole)} · ${proj.offeredProductIds.length} Produkte aktiv</small>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-mini" onclick="openProjectInAdminProducts('${escapeJsAttr(proj.id)}')">
+                  Produkte &amp; Texte →
+                </button>
+                <button type="button" class="btn-danger-mini" onclick="deleteProject('${escapeJsAttr(proj.id)}')">
+                  Löschen
+                </button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 8px;">
+              <label>Projektphase</label>
+              <select onchange="updateProjectPhase('${escapeJsAttr(proj.id)}', this.value)">
+                ${PROJECT_PHASES.map((ph) => `
+                  <option value="${escapeAttr(ph)}" ${ph === proj.phase ? "selected" : ""}>${escapeHtml(ph)}</option>
+                `).join("")}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join("") : `<p style="color: var(--muted);">Noch keine LAN-Projekte vorhanden. Lege über „Neues Projekt“ eines an.</p>`;
+
+      if (activeAdminSubtab === "products") {
+        renderAdminProductsEditor();
+      } else if (activeAdminSubtab === "preview") {
+        renderAdminRolePreview();
+      }
+    }
+
+    function selectAdminProject(projectId) {
+      adminSelectedProjectId = projectId;
+      renderAdminProductsEditor();
+    }
+
+    function deleteProject(projectId) {
+      const proj = lanProjects.find((p) => p.id === projectId);
+      if (!proj) return;
+      if (!confirm(`Projekt „${proj.name}“ wirklich löschen?`)) return;
+
+      lanProjects = lanProjects.filter((p) => p.id !== projectId);
+      if (currentProject && currentProject.id === projectId) {
+        currentProject = null;
+        activeProduct = null;
+        lockedConfigurator = false;
+      }
+      if (adminSelectedProjectId === projectId) {
+        adminSelectedProjectId = lanProjects.length ? lanProjects[0].id : null;
+      }
+
+      renderProjectsOverview();
+      renderAdminArea();
+      persistProjectsToCloud();
+    }
+
+    function openProjectInAdminProducts(projectId) {
+      adminSelectedProjectId = projectId;
+      switchAdminSubtab("products");
+      renderAdminArea();
+    }
+
+    function updateProjectPhase(projectId, newPhase) {
+      const proj = lanProjects.find((p) => p.id === projectId);
+      if (!proj) return;
+      proj.phase = newPhase;
+
+      if (currentProject && currentProject.id === projectId) {
+        document.getElementById("project-phase-tag").textContent = `Phase: ${proj.phase}`;
+      }
+      renderProjectsOverview();
+      renderAdminArea();
+      persistProjectsToCloud();
+    }
+
+    function renderAdminProductsEditor() {
+      const editorEl = document.getElementById("admin-products-editor");
+      const proj = lanProjects.find((p) => p.id === adminSelectedProjectId);
+      if (!proj) {
+        editorEl.innerHTML = `<p style="color: var(--muted);">Kein Projekt ausgewählt.</p>`;
+        return;
+      }
+
+      editorEl.innerHTML = `
+        <div class="admin-project-picker">
+          ${lanProjects.map((p) => `
+            <button type="button" class="admin-proj-chip ${p.id === proj.id ? "active" : ""}" onclick="selectAdminProject('${escapeJsAttr(p.id)}')">
+              ${escapeHtml(p.name)} (${escapeHtml(p.phase)})
+            </button>
+          `).join("")}
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+          <h2>Produkte für: ${escapeHtml(proj.name)}</h2>
+          <span class="phase-tag">Phase: ${escapeHtml(proj.phase)}</span>
+        </div>
+        <p class="admin-sub">
+          Produktbilder für dieses Projekt liegen im Ordner <code>${escapeHtml(getProjectProductFolder(proj))}/</code> (z. B. <code>tshirt.png</code>, <code>hoodie.png</code>, <code>zipper.png</code>, <code>tasse.png</code>).
+        </p>
+
+        <div style="margin-bottom: 18px;">
+          ${products.map((baseP) => {
+            const checked = proj.offeredProductIds.includes(baseP.id);
+            const eff = getProjectProduct(proj, baseP);
+            return `
+              <div class="admin-prod-row">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+                  <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleProjectProduct('${escapeJsAttr(proj.id)}', '${escapeJsAttr(baseP.id)}', this.checked)" />
+                  <strong>${escapeHtml(baseP.name)}</strong>
+                  <span style="color: var(--muted); font-size: 0.78rem;">(${baseP.sizes.length ? "Größen + Nick" : "Nick only"})</span>
+                </label>
+                <span style="font-size:0.78rem; color:${checked ? "var(--accent)" : "var(--muted)"};">
+                  ${checked ? "Aktiv" : "Aus"}
+                </span>
+              </div>
+
+              <details class="admin-prod-edit-card">
+                <summary style="cursor:pointer; font-size:0.86rem; font-weight:600; color:var(--text);">
+                  Texte &amp; Druckerei-Angaben für ${escapeHtml(baseP.name)} bearbeiten
+                </summary>
+
+                <div class="field" style="margin-top: 10px;">
+                  <label>Bildpfad (optional, Standard: ${escapeHtml(getProjectProductFolder(proj))}/${escapeHtml(baseP.baseFileId || baseP.id)}.png)</label>
+                  <input type="text" id="ov-image-${escapeAttr(baseP.id)}" value="${escapeAttr(eff.image || "")}" placeholder="${escapeAttr(getProjectProductFolder(proj))}/${escapeAttr(baseP.baseFileId || baseP.id)}.png" />
+                </div>
+
+                <div class="field" style="margin-top: 8px;">
+                  <label>Karten-Kurztext</label>
+                  <input type="text" id="ov-short-${escapeAttr(baseP.id)}" value="${escapeAttr(eff.short)}" />
+                </div>
+
+                <div class="field" style="margin-top: 8px;">
+                  <label>Ausführliche Beschreibung</label>
+                  <textarea id="ov-details-${escapeAttr(baseP.id)}">${escapeHtml(eff.details)}</textarea>
+                </div>
+
+                <div class="field" style="margin-top: 8px;">
+                  <label>Druckerei · Modell</label>
+                  <input type="text" id="ov-modell-${escapeAttr(baseP.id)}" value="${escapeAttr(eff.specs.modell)}" />
+                </div>
+
+                <div class="field" style="margin-top: 8px;">
+                  <label>Druckerei · Material / Stoff</label>
+                  <input type="text" id="ov-material-${escapeAttr(baseP.id)}" value="${escapeAttr(eff.specs.material)}" />
+                </div>
+
+                <div class="field" style="margin-top: 8px;">
+                  <label>Druckerei · Stoffgewicht / Maße</label>
+                  <input type="text" id="ov-gewicht-${escapeAttr(baseP.id)}" value="${escapeAttr(eff.specs.gewicht)}" />
+                </div>
+
+                <div class="field" style="margin-top: 8px;">
+                  <label>Druckerei · Passform</label>
+                  <input type="text" id="ov-passform-${escapeAttr(baseP.id)}" value="${escapeAttr(eff.specs.passform)}" />
+                </div>
+
+                <div class="field" style="margin-top: 8px;">
+                  <label>Druckerei · Druck / Veredelung</label>
+                  <input type="text" id="ov-veredelung-${escapeAttr(baseP.id)}" value="${escapeAttr(eff.specs.veredelung)}" />
+                </div>
+
+                <button type="button" class="btn-mini" style="margin-top: 10px;" onclick="saveProjectProductText('${escapeJsAttr(proj.id)}', '${escapeJsAttr(baseP.id)}')">
+                  Texte &amp; Druckerei speichern
+                </button>
+              </details>
+            `;
+          }).join("")}
+        </div>
+
+        <details class="admin-prod-edit-card">
+          <summary style="cursor:pointer; font-size:0.95rem; font-weight:700; color:var(--accent);">
+            + Eigenen Produkttyp anlegen
+          </summary>
+
+          <div class="field" style="margin-top: 12px;">
+            <label for="new-cat-name">Produktname</label>
+            <input type="text" id="new-cat-name" placeholder="z. B. Cap oder Turnbeutel" />
+          </div>
+
+          <div class="field">
+            <label for="new-cat-short">Karten-Kurztext</label>
+            <input type="text" id="new-cat-short" placeholder="Kurzer Satz für die Produktkarte..." />
+          </div>
+
+          <div class="field">
+            <label for="new-cat-details">Beschreibung</label>
+            <textarea id="new-cat-details" placeholder="Details zum neuen Artikel..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="new-cat-material">Material / Info</label>
+            <input type="text" id="new-cat-material" placeholder="z. B. 100 % Baumwolle / Canvas" />
+          </div>
+
+          <div class="field">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; letter-spacing:0; color:var(--text);">
+              <input type="checkbox" id="new-cat-has-sizes" checked style="width:auto;" />
+              <span>Größenauswahl (S–XXL) anbieten</span>
+            </label>
+          </div>
+
+          <button type="button" class="btn-primary" id="add-catalog-product-btn">Anlegen &amp; in „${escapeHtml(proj.name)}“ aktivieren</button>
+        </details>
+      `;
+    }
+
+    function toggleProjectProduct(projectId, productId, isOffered) {
+      const proj = lanProjects.find((p) => p.id === projectId);
+      if (!proj) return;
+
+      if (isOffered && !proj.offeredProductIds.includes(productId)) {
+        proj.offeredProductIds.push(productId);
+      } else if (!isOffered) {
+        proj.offeredProductIds = proj.offeredProductIds.filter((id) => id !== productId);
+      }
+
+      if (currentProject && currentProject.id === projectId) {
+        renderProducts();
+      }
+      renderProjectsOverview();
+      renderAdminArea();
+      persistProjectsToCloud();
+    }
+
+    function saveProjectProductText(projectId, productId) {
+      const proj = lanProjects.find((p) => p.id === projectId);
+      if (!proj) return;
+
+      const imageVal = document.getElementById(`ov-image-${productId}`).value.trim();
+      const shortVal = document.getElementById(`ov-short-${productId}`).value.trim();
+      const detailsVal = document.getElementById(`ov-details-${productId}`).value.trim();
+      const modellVal = document.getElementById(`ov-modell-${productId}`).value.trim();
+      const materialVal = document.getElementById(`ov-material-${productId}`).value.trim();
+      const gewichtVal = document.getElementById(`ov-gewicht-${productId}`).value.trim();
+      const passformVal = document.getElementById(`ov-passform-${productId}`).value.trim();
+      const veredelungVal = document.getElementById(`ov-veredelung-${productId}`).value.trim();
+
+      proj.productOverrides[productId] = {
+        ...(proj.productOverrides[productId] || {}),
+        image: imageVal || undefined,
+        short: shortVal,
+        details: detailsVal,
+        modell: modellVal,
+        material: materialVal,
+        gewicht: gewichtVal,
+        passform: passformVal,
+        veredelung: veredelungVal
+      };
+
+      if (currentProject && currentProject.id === projectId) {
+        renderProducts();
+        if (activeProduct && activeProduct.id === productId) {
+          activeProduct = getProjectProduct(proj, products.find((x) => x.id === productId));
+          renderConfigurator();
+        }
+      }
+      persistProjectsToCloud();
+      alert("Produkttexte und Druckerei-Angaben für das Projekt gespeichert.");
+    }
+
+    document.getElementById("create-project-btn").addEventListener("click", () => {
+      const name = document.getElementById("new-proj-name").value.trim();
+      const role = document.getElementById("new-proj-role").value.trim() || name;
+      const phase = document.getElementById("new-proj-phase").value;
+      const schedule = document.getElementById("new-proj-schedule").value.trim() || "Termin folgt";
+      const description = document.getElementById("new-proj-desc").value.trim() || "Neues LAN-Merch-Projekt.";
+
+      if (!name) {
+        alert("Bitte gib einen Projektnamen ein.");
+        return;
+      }
+
+      const selectedIds = Array.from(document.querySelectorAll(".new-proj-prod-cb:checked")).map((cb) => cb.value);
+      const folderSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "projekt";
+      const id = folderSlug + "-" + Date.now().toString().slice(-4);
+
+      lanProjects.push({
+        id,
+        imageFolder: folderSlug,
+        name,
+        requiredRole: role,
+        phase,
+        schedule,
+        description,
+        offeredProductIds: selectedIds,
+        productOverrides: {}
+      });
+
+      adminSelectedProjectId = id;
+      document.getElementById("new-proj-name").value = "";
+      document.getElementById("new-proj-role").value = "";
+      document.getElementById("new-proj-schedule").value = "";
+      document.getElementById("new-proj-desc").value = "";
+
+      renderProjectsOverview();
+      renderAdminArea();
+      persistProjectsToCloud();
+      alert(`Projekt „${name}“ wurde angelegt.`);
+    });
+
+    document.getElementById("admin-products-editor").addEventListener("click", (e) => {
+      if (e.target && e.target.id === "add-catalog-product-btn") {
+        const name = document.getElementById("new-cat-name").value.trim();
+        const shortText = document.getElementById("new-cat-short").value.trim() || "Individueller LAN-Artikel.";
+        const detailsText = document.getElementById("new-cat-details").value.trim() || "Artikel für diese LAN-Kampagne.";
+        const materialText = document.getElementById("new-cat-material").value.trim() || "Wird von der Druckerei ergänzt";
+        const hasSizes = document.getElementById("new-cat-has-sizes").checked;
+
+        if (!name) {
+          alert("Bitte gib einen Produktnamen ein.");
+          return;
+        }
+
+        const newId = createCustomCatalogProduct({
+          name,
+          shortText,
+          detailsText,
+          materialText,
+          hasSizes
+        });
+        if (!newId) return;
+
+        if (Array.isArray(newProjCheckedIds) && !newProjCheckedIds.includes(newId)) {
+          newProjCheckedIds.push(newId);
+        }
+
+        const proj = lanProjects.find((p) => p.id === adminSelectedProjectId);
+        if (proj && !proj.offeredProductIds.includes(newId)) {
+          proj.offeredProductIds.push(newId);
+        }
+
+        renderNewProjectProductChecklist();
+        renderProjectsOverview();
+        renderAdminArea();
+        persistProjectsToCloud();
+        if (currentProject && currentProject.id === adminSelectedProjectId) {
+          renderProducts();
+        }
+      }
+    });
+
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    // =========================================================
+    // BILDER-DURCHLAUF + ZOOM-FENSTER
+    // =========================================================
+    const ARCHIVE_FOLDER_PATH = "./bilder/";
+    const ARCHIVE_MEDIA_EXT_RE = /\.(jpe?g|png|gif|webp|avif)$/i;
+
+    const fallbackArchiveSlides = [
+      { src: "./bilder/bild-1.jpg", alt: "LAN Rückblick 1" },
+      { src: "./bilder/bild-2.gif", alt: "LAN Rückblick 2" },
+      { src: "./bilder/bild-3.jpg", alt: "LAN Rückblick 3" },
+      { src: "./bilder/bild-4.gif", alt: "LAN Rückblick 4" },
+      { src: "./bilder/bild-5.jpg", alt: "LAN Rückblick 5" },
+      { src: "./bilder/bild-6.jpg", alt: "LAN Rückblick 6" }
+    ];
+
+    let lanArchiveSlides = [...fallbackArchiveSlides];
+    let archiveCenterIdx = 0;
+    let archiveTimer = null;
+
+    function formatArchiveAltFromUrl(urlStr, fallbackIdx) {
+      try {
+        const cleanPath = decodeURIComponent(String(urlStr || "").split("?")[0].split("#")[0]);
+        const rawName = cleanPath.split("/").pop() || `Rückblick ${fallbackIdx + 1}`;
+        const baseName = rawName.replace(ARCHIVE_MEDIA_EXT_RE, "").replace(/[-_]+/g, " ").trim();
+        return baseName || `LAN Rückblick ${fallbackIdx + 1}`;
+      } catch (_) {
+        return `LAN Rückblick ${fallbackIdx + 1}`;
+      }
+    }
+
+    function extractMediaUrlsFromHtmlListing(htmlText, baseFolder) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlText, "text/html");
+      const anchors = Array.from(doc.querySelectorAll("a[href]"));
+      const found = [];
+      const seen = new Set();
+
+      for (const a of anchors) {
+        const href = (a.getAttribute("href") || "").trim();
+        if (!href || href.startsWith("?") || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("javascript:")) {
+          continue;
+        }
+        const cleanHref = href.split("?")[0].split("#")[0];
+        if (cleanHref.endsWith("/")) continue;
+        if (!ARCHIVE_MEDIA_EXT_RE.test(cleanHref)) continue;
+
+        let resolvedSrc = cleanHref;
+        if (!/^https?:\/\//i.test(cleanHref) && !cleanHref.startsWith("/")) {
+          const decodedFile = decodeURIComponent(cleanHref.split("/").pop() || cleanHref);
+          resolvedSrc = baseFolder.replace(/\/+$/, "") + "/" + decodedFile;
+        }
+
+        if (!seen.has(resolvedSrc)) {
+          seen.add(resolvedSrc);
+          found.push({
+            src: resolvedSrc,
+            alt: formatArchiveAltFromUrl(resolvedSrc, found.length)
+          });
+        }
+      }
+
+      found.sort((a, b) => a.src.localeCompare(b.src, "de", { numeric: true, sensitivity: "base" }));
+      return found;
+    }
+
+    async function loadArchiveSlidesAutomatically() {
+      try {
+        if (window.location.protocol === "file:") {
+          renderArchiveSlide();
+          return;
+        }
+        const response = await fetch(ARCHIVE_FOLDER_PATH, { cache: "no-store" });
+        if (!response.ok) {
+          renderArchiveSlide();
+          return;
+        }
+        const contentType = (response.headers.get("content-type") || "").toLowerCase();
+        const bodyText = await response.text();
+        if (contentType.includes("text/html") || bodyText.includes("<a ") || bodyText.includes("<A ")) {
+          const discovered = extractMediaUrlsFromHtmlListing(bodyText, ARCHIVE_FOLDER_PATH);
+          if (discovered.length > 0) {
+            lanArchiveSlides = discovered;
+            archiveCenterIdx = 0;
+          }
+        }
+      } catch (_) {}
+      renderArchiveSlide();
+    }
+
+    function getWrappedArchiveItem(offset) {
+      const len = lanArchiveSlides.length;
+      const idx = ((archiveCenterIdx + offset) % len + len) % len;
+      return lanArchiveSlides[idx];
+    }
+
+    function renderArchiveSlide() {
+      const trackEl = document.getElementById("archive-strip-track");
+      if (!trackEl || !lanArchiveSlides.length) return;
+
+      const slots = [-2, -1, 0, 1, 2];
+
+      trackEl.innerHTML = slots.map((offset) => {
+        const item = getWrappedArchiveItem(offset);
+        return `
+          <div class="archive-tile"
+               onclick="openArchiveLightbox('${escapeJsAttr(item.src)}', '${escapeJsAttr(item.alt)}')">
+            <img src="${escapeAttr(item.src)}"
+                 alt="${escapeAttr(item.alt)}"
+                 draggable="false"
+                 onerror="this.closest('.archive-tile')?.classList.add('hide');"
+                 oncontextmenu="return false;" />
+            <div class="archive-img-shield" oncontextmenu="return false;"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function stepArchiveLeft() {
+      archiveCenterIdx = (archiveCenterIdx + 1) % lanArchiveSlides.length;
+      renderArchiveSlide();
+    }
+
+    function startArchiveAutoplay() {
+      stopArchiveAutoplay();
+      archiveTimer = setInterval(() => {
+        const archiveWin = document.getElementById("archive-glass-window");
+        const backdrop = document.getElementById("archive-lightbox-backdrop");
+        const isZoomOpen = backdrop && !backdrop.classList.contains("hide");
+        if (archiveWin && !archiveWin.classList.contains("hide") && !isZoomOpen) {
+          stepArchiveLeft();
+        }
+      }, 2800);
+    }
+
+    function stopArchiveAutoplay() {
+      if (archiveTimer) {
+        clearInterval(archiveTimer);
+        archiveTimer = null;
+      }
+    }
+
+    function openArchiveLightbox(imgSrc, imgAlt) {
+      const backdrop = document.getElementById("archive-lightbox-backdrop");
+      const lbImg = document.getElementById("archive-lightbox-img");
+      if (!backdrop || !lbImg) return;
+      lbImg.src = imgSrc;
+      lbImg.alt = imgAlt || "Vergrößertes Bild";
+      backdrop.classList.remove("hide");
+    }
+
+    function closeArchiveLightbox() {
+      const backdrop = document.getElementById("archive-lightbox-backdrop");
+      if (!backdrop) return;
+      backdrop.classList.add("hide");
+    }
+
+    document.getElementById("archive-lightbox-backdrop").addEventListener("click", () => {
+      closeArchiveLightbox();
+    });
+
+    document.addEventListener("contextmenu", (e) => {
+      if (
+        e.target.closest("#archive-glass-window") ||
+        e.target.closest("#archive-lightbox-backdrop") ||
+        e.target.tagName === "IMG"
+      ) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("dragstart", (e) => {
+      if (e.target.tagName === "IMG") {
+        e.preventDefault();
+      }
+    });
+
+    renderNewProjectProductChecklist();
+    syncUserUI();
+    updateCart();
+    renderHistory();
+    renderArchiveSlide();
+    loadArchiveSlidesAutomatically();
+    startArchiveAutoplay();
+    restoreDiscordSessionIfPresent();
+  </script>
+</body>
+</html>
