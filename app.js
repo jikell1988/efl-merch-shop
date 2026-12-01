@@ -42,7 +42,8 @@ let products = [
       veredelung: "Front-Nickname auf der Brust + gemeinsamer Backprint"
     },
     sizes: ["S", "M", "L", "XL", "XXL"],
-    image: ""
+    image: "",
+    driveImage: ""
   },
   {
     id: "zipper",
@@ -58,7 +59,8 @@ let products = [
       veredelung: "Front-Nickname auf der Brust + großer Backprint"
     },
     sizes: ["S", "M", "L", "XL", "XXL"],
-    image: ""
+    image: "",
+    driveImage: ""
   },
   {
     id: "hoodie",
@@ -74,7 +76,8 @@ let products = [
       veredelung: "Front-Nickname auf der Brust + großer Backprint"
     },
     sizes: ["S", "M", "L", "XL", "XXL"],
-    image: ""
+    image: "",
+    driveImage: ""
   },
   {
     id: "tasse",
@@ -90,7 +93,8 @@ let products = [
       veredelung: "LAN-Motiv + persönlicher Nickname (zählt nicht für Backprint)"
     },
     sizes: [],
-    image: ""
+    image: "",
+    driveImage: ""
   }
 ];
 
@@ -150,7 +154,6 @@ let cart = [];
 let newProjCheckedIds = null;
 let activeAdminSubtab = "projects";
 
-// Speichert pro Ordner/Projekt die aus Google Drive geladene Dateiliste: [{ name, url }]
 const driveFolderFilesCache = {};
 
 const userPillBtn = document.getElementById("user-pill-btn");
@@ -201,6 +204,15 @@ async function callWorkerApi(path, method = "GET", bodyObj = null) {
 
 async function persistProjectsToCloud() {
   await callWorkerApi("/api/projects", "POST", { projects: lanProjects });
+}
+
+async function provisionProjectInCloud(projectObj) {
+  const res = await callWorkerApi("/api/projects/provision", "POST", { project: projectObj });
+  if (res && res.project) {
+    return res;
+  }
+  await persistProjectsToCloud();
+  return { project: projectObj, driveCreated: false, discordRoleCreated: false };
 }
 
 async function persistBackprintToCloud(backprintName) {
@@ -1692,10 +1704,10 @@ function saveProjectProductText(projectId, productId) {
   alert("Produktbild und Texte für das Projekt gespeichert.");
 }
 
-document.getElementById("create-project-btn").addEventListener("click", () => {
+document.getElementById("create-project-btn").addEventListener("click", async () => {
   const name = document.getElementById("new-proj-name").value.trim();
   const folderInput = document.getElementById("new-proj-folder").value.trim();
-  const role = document.getElementById("new-proj-role").value.trim() || name;
+  const role = document.getElementById("new-proj-role").value.trim() || `${name}-Teilnehmer`;
   const phase = document.getElementById("new-proj-phase").value;
   const schedule = document.getElementById("new-proj-schedule").value.trim() || "Termin folgt";
   const description = document.getElementById("new-proj-desc").value.trim() || "Neues LAN-Merch-Projekt.";
@@ -1710,7 +1722,7 @@ document.getElementById("create-project-btn").addEventListener("click", () => {
   const id = folderSlug + "-" + Date.now().toString().slice(-4);
   const imageFolder = folderInput || name;
 
-  lanProjects.push({
+  const newProj = {
     id,
     imageFolder,
     name,
@@ -1720,9 +1732,11 @@ document.getElementById("create-project-btn").addEventListener("click", () => {
     description,
     offeredProductIds: selectedIds,
     productOverrides: {}
-  });
+  };
 
+  lanProjects.push(newProj);
   adminSelectedProjectId = id;
+
   document.getElementById("new-proj-name").value = "";
   document.getElementById("new-proj-folder").value = "";
   document.getElementById("new-proj-role").value = "";
@@ -1731,8 +1745,16 @@ document.getElementById("create-project-btn").addEventListener("click", () => {
 
   renderProjectsOverview();
   renderAdminArea();
-  persistProjectsToCloud();
-  alert(`Projekt „${name}“ wurde angelegt.`);
+
+  const provisionResult = await provisionProjectInCloud(newProj);
+  const infoLines = [`Projekt „${name}“ wurde angelegt (Rolle: ${role}, Ordner: Shop/${imageFolder}).`];
+  if (provisionResult && provisionResult.driveCreated) {
+    infoLines.push("• Google-Drive-Ordner + Hinweisdatei wurden automatisch angelegt.");
+  }
+  if (provisionResult && provisionResult.discordRoleCreated) {
+    infoLines.push(`• Discord-Rolle „${role}“ wurde auf dem Server angelegt.`);
+  }
+  alert(infoLines.join("\n"));
 });
 
 document.getElementById("admin-products-editor").addEventListener("click", (e) => {
